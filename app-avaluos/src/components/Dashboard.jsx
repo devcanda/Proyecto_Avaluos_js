@@ -288,12 +288,12 @@ export default function Dashboard({ setVistaActiva, onEditar, onNuevo }) {
 
         /* Tabla */
         .ca-tabla { width:100%; border-collapse:collapse; font-size:.83rem; }
-        .ca-tabla th { font-size:.68rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--suave);
-                       background:var(--fondo); padding:.6rem .75rem; text-align:left; border-bottom:1px solid var(--linea);
-                       white-space:nowrap; transition:background .15s; }
+        .ca-tabla th { font-size:.72rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:#475569;
+                       background:var(--fondo); padding:.8rem .75rem; text-align:left; border-bottom:2px solid var(--linea);
+                       white-space:nowrap; transition:all .2s ease; }
         .ca-th-sortable { cursor:pointer; user-select:none; }
         .ca-th-sortable:hover { background:#f1f5f9; color:var(--azul); }
-        .ca-th-activo { color:var(--azul); }
+        .ca-th-activo { color:var(--azul); background:#f1f5f9; }
         .ca-tabla td { padding:.62rem .75rem; border-bottom:1px solid #f1f5f9; color:var(--tinta); vertical-align:middle; }
         .ca-tabla tbody tr:hover { background:#f9fbff; }
         .ca-tabla tbody tr:last-child td { border-bottom:none; }
