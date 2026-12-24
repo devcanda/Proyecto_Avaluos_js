@@ -95,3 +95,55 @@ de los 26 campos**: todos eran defectos, no personalizaciones. Corregidos.
 - **Macrolocalización y un segundo capítulo de fotos**: la referencia los tiene,
   pero no hay dato que los alimente. Duplicar bloques repetiría el contenido.
   No se hace sin que Diego decida crear esas categorías.
+
+## Maquetación (24 de diciembre)
+
+### Huecos del informe (24 de diciembre)
+
+Medido con `pdftotext -lineprinter`, que reconstruye la rejilla física de la hoja. Dos lecciones sobre la medición: solo ve texto, así que las páginas de anexos parecen medio vacías cuando están llenas (el rótulo va **encima** de la foto); y hay que medir **por columna**, porque una página se ve llena si la columna derecha llega al pie aunque la izquierda se corte a media altura.
+
+Causa de los huecos: tarjetas con `break-inside: avoid` cuyo cuerpo era un párrafo largo del formulario. Un párrafo que no cabe en lo que queda de columna la abandona entera. Corregido aplicando `larga` (que sí se parte, sin cortar renglones) a los quince párrafos legales, a los de áreas/sector y a dos tablas de pares largas. Los dos cuadros de valoración pasaron a `entero` en sentido contrario: tienen tres renglones y al partirse dejaban una fila suelta al pie con el encabezado repetido arriba.
+
+Y el reporte fotográfico dejó de empezar en hoja nueva (decisión de Diego): las primeras fotos llenan la cola del capítulo de valoración. Hizo falta además `orphans: 1; widows: 1` en `.rejilla-anexos`: con el valor por omisión, 2, Chromium se niega a dejar **un solo** renglón de fotos al pie y empujaba el reporte entero a la hoja siguiente. Eso es lo que hacía que el truco funcionara en la variante desbordada —donde caben dos renglones— y no en la normal.
+
+| | antes | ahora |
+| --- | --- | --- |
+| texto escaso | 6 págs | 6 págs |
+| normal | 9 págs | **8 págs** |
+| desbordado | 20 págs | **18 págs** |
+
+Sin huecos a mitad de capítulo en ninguna de las tres.
+
+Verificado que no se perdió contenido: el texto extraído de las tres variantes es el mismo palabra por palabra que antes del cambio. La única diferencia es que la tabla de comparables ya no se parte, así que su encabezado deja de repetirse. `npm run pdf` termina en 0.
+
+Lo que queda vacío es el resto de la hoja donde arrancan las fotos (no cabe un segundo renglón) y la última hoja. **Cuidado al medir**: `pdftotext` solo ve texto y el rótulo va encima de la foto, así que toda página con fotos parece tener 7 cm libres cuando está llena.
+
+### Revisión cruzada de Codex y la variante hostil (24 de diciembre)
+
+Codex revisó el cambio de maquetación en solo lectura. Acertó en cuatro puntos, que ya están corregidos; se equivocó en uno (dijo que la firma queda dentro de `.legales`: el DOM la sitúa fuera).
+
+- **Faltaban dos tarjetas de párrafo** por marcar `larga`: `Diagnóstico de valores de referencia` y los bloques de texto libre y tabla del Gestor de Plantillas. Aplicado.
+- **La excepción `.codigo` estaba muerta**: `table.pares td` puntúa 0,1,2 contra el 0,1,0 de `.codigo`, así que ganaba y la celda calculaba `word-break: normal`. Con un CHIP de 88 caracteres sin espacios la tabla medía 549 px dentro de una columna de 351 y pisaba la columna vecina. Corregido calificando el selector con la tabla, y marcados como código los otros campos de identificador: escritura, licencia, código DANE y número de documento.
+- **Cuidado con `word-break: break-all`**: al corregir lo anterior lo dejé puesto y volvió el defecto de "Pavimentada s" —«cuando» salía partido como «cuand|o» cinco veces en la variante desbordada—, porque esos campos no siempre traen un código, a veces traen una frase. La regla correcta es solo `overflow-wrap: anywhere`, que únicamente parte la palabra que no cabe entera.
+
+**Sin corregir, anotado aquí**: `textos-legales.ejs` tiene los contenedores descuadrados. La línea 53 cierra un `<div>` que nadie abrió y `.legales` (línea 63) nunca se cierra; los dos errores se compensan y el balance final da cero. Verificado en el DOM: de 24 párrafos solo 2 quedan dentro de `.legales`, así que los trece condicionantes salen a 9,5 px en vez de 9 px. Tampoco se corrigió que un campo con solo espacios imprima su título sin contenido debajo (`trim()` en la condición lo resuelve).
+
+### Cuarta variante de prueba: `extremo`
+
+`npm run pdf` genera ahora cuatro informes. La cuarta no imita un avalúo real: busca los bordes que las otras tres no tocan. Códigos de 88 caracteres sin espacios, una celda de comparables con 2.772 caracteres —más alta que una hoja—, descripciones de 1.188 caracteres en los cuadros de valoración, que son indivisibles, y exactamente ocho acabados, que es el umbral donde la tarjeta deja de recibir `larga`.
+
+Lo que midió:
+
+- **Una fila más alta que la hoja sí se parte**, pese a `break-inside: avoid`. Chromium relaja la regla en vez de recortar. Es el modo de fallo seguro: se comprobó palabra por palabra que los 2.772 caracteres llegan íntegros al PDF, repartidos en cinco hojas con el encabezado repetido.
+- **Los cuadros `entero` aguantan**: con 1.188 caracteres de descripción caben enteros y dejan 8,5 cm al pie, no media hoja.
+- Páginas: 6 / 8 / 18 / 14.
+
+### El fixture mentía en las casillas de dotación
+
+`tools/fixtures.js` conservaba los nombres derivados del rótulo (`DCPortera`,
+`DCBombaEyect`, `DCTanquedeagua`…) que se corrigieron en las vistas el 23 de
+diciembre. **15 de las 31 casillas no coincidían con ninguna columna**, así que
+en el previsualizador salían siempre sin marcar. Ahora la lista se toma del mapa
+rótulo → columna de `predio-dotacion.ejs`, que es la fuente de verdad. La
+paginación no cambia —la rejilla ocupa lo mismo marcada o sin marcar—, pero el
+informe de prueba ya muestra lo mismo que el real.

@@ -40,11 +40,11 @@ El motivo del proyecto es que el cliente reciba un entregable con el acabado de 
 - Avalúo 11 comparado con su versión de septiembre recuperada de git: **de 11 páginas a 8, con más texto impreso** (11.703 caracteres contra 11.195).
 - `npm run dev` de la raíz estaba roto: `concurrently` figuraba en el `package.json` pero nunca se instaló. Resuelto con `npm install` en la raíz. **Efecto colateral**: esa instalación podó `bootstrap`, que vivía en el `node_modules` de la raíz por accidente aunque lo importa `app-avaluos/src/main.jsx`. Ahora está declarado donde corresponde, en `app-avaluos`. Era una bomba de tiempo: un clon nuevo del repositorio levantaba la interfaz sin estilos.
 - Codex CLI instalado (`codex-cli 0.180.0`). Falta que Diego instale el plugin desde Claude Code: los comandos de barra no los puede ejecutar el agente.
-- Queda sin probar en interfaz: que el formulario cargue acabados y comparables al editar un avalúo guardado con las columnas nuevas.
+- Queda sin probar en interfaz: que el formulario cargue acabados y comparables al editar un avalúo guardado con las columnas nuevas. **Probado contra la API el 24 de diciembre, ver abajo.**
 
 ### Decisiones abiertas
 
-- La firma de cierre puede quedar sola en una página cuando el capítulo de valoración termina cerca del borde. Opciones: dejarla, pegarla a la tabla de valores, o firmar solo en la portada como la plantilla de referencia.
+- La firma de cierre queda sola en la última página **solo con texto desbordado** (variante `maximo`: página 19 con 15,27 cm libres). Con texto escaso o normal comparte hoja con los textos legales. Ya vive al final del documento, no en el capítulo de valoración (`pdf-template.ejs`, comentario «FIRMA DE CIERRE»): la opción de pegarla a la tabla de valores está descartada de hecho.
 - `capitulosEnHojaNueva` quedó en `false`
 - Los cinco croquis guardados (`CroquisImg`) apuntan a archivos que **ya no están en `uploads/`**. `contexto.js` fija `b64Croquis = ''` desde `18ed0e3`; aunque se restituya la lectura, esos cinco avalúos no tienen imagen que mostrar
 - `DCAscensores` y `DCVigilanciaPrivada` existen en la base pero el informe no tiene casilla para ellos (informe denso, como la referencia). En `true` vuelve el comportamiento anterior, con sus huecos.
@@ -70,6 +70,22 @@ Estado medido de los cinco informes: 51 páginas y 4 huecos. El avalúo 11 qued�
 ### Marca de agua
 
 El `membrete_1.png` es una hoja completa: franja superior, escudo con "Candamil Asociados" al centro y franja de contacto abajo. Al pasar el membrete a los márgenes, el centro quedó sin marca de agua. **Decisión del 23 de diciembre: se conserva la marca de agua.** Se repone con la misma imagen dentro de una ventana con `overflow:hidden` del tamaño del área de contenido; sin esa ventana Chromium pinta el elemento fijo una vez por hoja sin recortarlo y se cuela la cabecera del membrete a media página. No cambia la maquetación: las tres variantes miden igual que sin ella.
+
+## Formulario probado de extremo a extremo (24 de diciembre)
+
+Los nueve controles renombrados y las dos tablas dinámicas estaban **sin probar**. Probado ya contra MySQL y la API reales, no en navegador:
+
+- Las 232 claves que el formulario envía (`estadoInicial` completo, que es lo que viaja en el `POST`) existen como columna en `avaluoenntity`. Antes bastaba marcar una casilla mal nombrada para que fallara el guardado entero.
+- `POST /api/avaluos` con los 232 campos llenos y las 36 casillas de dotación marcadas: **HTTP 200**. El `GET` devuelve los nueve controles con su valor, las dos tablas dinámicas como arreglos, y los decimales recortados (`"100"`, no `100.000000`).
+- El PDF generado por la ruta real imprime esos campos: `DSAIVI`, las cuatro dependencias del predio, los acabados y los comparables.
+- El registro de prueba (id 12) y su `uploads/Avaluo_12.pdf` se borraron; la base volvió a 11 avalúos. Respaldo de la tabla en el directorio temporal de la sesión, se pierde al reiniciar.
+- **Sigue sin probarse en navegador** la interfaz misma: que el formulario pinte acabados y comparables al reabrir un avalúo, y que los pasos del asistente funcionen.
+
+## Maquetación del informe (24 de diciembre)
+
+Se cerraron los huecos de mitad de capítulo y el reporte fotográfico dejó de empezar en hoja nueva. Páginas: 6 / 8 / 18 contra 6 / 9 / 20. Contenido idéntico palabra por palabra, verificado con `pdftotext`. Codex revisó el cambio y encontró cuatro omisiones reales, ya corregidas. `npm run pdf` genera ahora **cuatro** variantes: la nueva, `extremo`, es hostil a propósito y mide los bordes que las otras tres no tocan. Además, el fixture usaba los 15 nombres de columna viejos de dotación comunal, así que la mitad de las casillas nunca se marcaban en la prueba; ahora los toma del mapa de `predio-dotacion.ejs`. No cambia la paginación (la rejilla mide lo mismo marcada o no), pero el informe de prueba ya refleja lo que ve el cliente.
+
+El detalle —la regla de `larga` y `entero`, el asunto de `orphans`/`widows` en los anexos, la especificidad de `.codigo`, lo que midió la variante hostil y los dos defectos que quedaron sin corregir en `textos-legales.ejs`— está en [la especificación 001](specs/001-estructura-plantilla1/spec.md#maquetación-24-de-diciembre).
 
 ## Convención de trabajo
 
