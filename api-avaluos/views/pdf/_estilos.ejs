@@ -1,0 +1,310 @@
+<style>
+/* ===========================================================================
+   SISTEMA DE DISEÑO DEL INFORME
+   ---------------------------------------------------------------------------
+   Reglas que sostienen todo lo demás, y por qué:
+
+   1. La hoja tiene MÁRGENES REALES (los declara page.pdf en src/pdf/contexto.js).
+      El membrete ya no es una imagen a sangre con position:fixed: se dibuja en
+      los márgenes, recortado arriba y abajo. Por eso aquí no hay rastro del
+      viejo marco de thead/tfoot.
+
+   2. El cuerpo es UN SOLO FLUJO en dos columnas. No hay filas de dos celdas
+      que obliguen a que izquierda y derecha midan lo mismo: cada tarjeta cae
+      donde quepa. Eso es lo que elimina los huecos de media hoja cuando un
+      texto es corto, y lo que evita que un texto largo descuadre la página.
+
+   3. Nada de saltos de página a mano. La única excepción es la portada y los
+      capítulos que por norma empiezan en hoja nueva (anexos, croquis).
+   =========================================================================== */
+
+:root {
+    --azul: #1d429a;          /* azul corporativo Candamil */
+    --azul-medio: #2d56a0;    /* etiquetas */
+    --azul-claro: #4a76c4;    /* subtítulos */
+    --tinta: #333333;
+    --tinta-suave: #5c6673;
+    --fila: #f4f6f9;          /* cebra */
+    --linea: #e3e8ef;
+    --col-gap: 1.05cm;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', Calibri, 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    color: var(--tinta);
+    font-size: 9.5px;
+    line-height: 1.5;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+/*
+  Marca de agua. La ventana ocupa exactamente el área de contenido de la hoja
+  y recorta lo que sobra; la imagen va dentro, anclada al borde del papel.
+  La plantilla le pasa posición y ancho (ver pdf-template.ejs).
+*/
+.ventana-marca {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+    z-index: -1;
+    pointer-events: none;
+}
+.marca-agua { position: absolute; }
+
+/* --- El flujo de dos columnas ------------------------------------------- */
+.flujo { column-count: 2; column-gap: var(--col-gap); }
+
+/* Una tarjeta nunca se parte: título, tabla y nota viajan juntos. */
+.tarjeta {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 0 0 0.42cm 0;
+}
+
+/*
+  Una tarjeta LARGA (una tabla de 25 renglones, por ejemplo) sí puede partirse:
+  mantenerla entera la obligaba a saltar de hoja completa y dejaba atrás un
+  hueco de varios centímetros. Al partirse, lo que se protege es el detalle:
+  ningún renglón se corta por la mitad y el encabezado de la tabla se repite.
+*/
+.tarjeta.larga { break-inside: auto; page-break-inside: auto; }
+table.pares tr, table.matriz tbody tr, table.rejilla-checks tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+/*
+  Bloques que ocupan el ancho completo (tablas anchas, croquis, anexos).
+  Se permiten partir: un bloque a ancho completo que no cabe en lo que queda de
+  hoja la abandona entera y deja un hueco de 10 cm. Al partirse, el encabezado
+  de la tabla se repite arriba y ningún renglón se corta: se gana la densidad
+  sin perder legibilidad. Lo que no debe partirse nunca (una imagen, la firma)
+  lleva además la clase 'entero'.
+*/
+.ancho-total {
+    column-span: all;
+    break-inside: auto;
+    margin: 0 0 0.42cm 0;
+}
+.ancho-total.entero { break-inside: avoid; page-break-inside: avoid; }
+/* Un capítulo que empieza en hoja nueva. */
+.hoja-nueva { break-before: page; page-break-before: always; }
+.cierra-hoja { break-after: page; page-break-after: always; }
+
+/* --- Jerarquía ----------------------------------------------------------- */
+.titulo-seccion {
+    color: var(--azul);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    margin: 0 0 7px 0;
+    break-after: avoid;
+    page-break-after: avoid;
+}
+.titulo-seccion .vineta {
+    display: inline-block;
+    width: 5px; height: 5px;
+    background: var(--azul);
+    margin-right: 7px;
+    vertical-align: 2px;
+}
+.subtitulo {
+    color: var(--azul-claro);
+    font-size: 9px;
+    font-weight: 600;
+    margin: 9px 0 4px 0;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--linea);
+    break-after: avoid;
+    page-break-after: avoid;
+}
+.subtitulo:first-child { margin-top: 0; }
+
+.parrafo {
+    font-size: 9.5px;
+    line-height: 1.55;
+    text-align: justify;
+    margin: 0 0 7px 0;
+    orphans: 3;
+    widows: 3;
+}
+.nota { color: var(--tinta-suave); font-size: 9px; }
+
+/* --- Tabla de pares etiqueta / valor (el ladrillo del informe) ----------- */
+table.pares {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5px;
+    table-layout: auto;   /* reparte según contenido: nunca parte una palabra */
+    margin: 0;
+}
+table.pares td { padding: 5px 8px; border: none; vertical-align: top; }
+table.pares tr:nth-child(odd) { background: var(--fila); }
+table.pares .etiqueta { color: var(--azul-medio); width: 45%; }
+table.pares .valor { color: var(--tinta); }
+/* Variante de cuatro columnas (etiqueta/valor/etiqueta/valor). */
+table.pares.cuadruple .etiqueta { width: 22%; }
+
+/* --- Tabla con encabezado ------------------------------------------------ */
+table.matriz {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9px;
+    table-layout: auto;
+    margin: 0;
+}
+table.matriz th {
+    background: var(--azul);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 8.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: middle;
+}
+table.matriz td { padding: 5px 7px; border: none; vertical-align: top; }
+table.matriz tbody tr:nth-child(even) { background: var(--fila); }
+table.matriz .col-etiqueta { color: var(--azul-medio); }
+table.matriz thead { display: table-header-group; } /* se repite si la tabla se parte */
+
+/* Las palabras NO se cortan a la mitad: el diseño anterior producía
+   "Pavimentada s", "Alcantarillad o", "FERROCONCRE TO". */
+table.pares td, table.matriz td, table.matriz th {
+    word-break: normal; overflow-wrap: normal; hyphens: none;
+}
+/* Única excepción: códigos largos sin espacios (cédula catastral, CHIP). */
+.codigo { overflow-wrap: anywhere; word-break: break-all; }
+
+/* --- Dato destacado: franja azul + cifra (patrón de la plantilla modelo) -- */
+.destacado {
+    display: flex;
+    align-items: stretch;
+    margin: 0 0 6px 0;
+    break-inside: avoid;
+}
+.destacado .rotulo {
+    background: var(--azul);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    padding: 6px 9px;
+    display: flex;
+    align-items: center;
+    flex: 0 0 52%;
+}
+.destacado .cifra {
+    background: var(--fila);
+    color: var(--azul);
+    font-weight: 700;
+    font-size: 12px;
+    text-align: right;
+    padding: 6px 9px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1;
+}
+
+/* --- Casillas de selección en rejilla ------------------------------------ */
+table.rejilla-checks { width: 100%; border-collapse: collapse; font-size: 9px; table-layout: fixed; margin: 0; }
+table.rejilla-checks td { padding: 4px 6px; border: none; color: var(--tinta); }
+table.rejilla-checks tr:nth-child(odd) { background: var(--fila); }
+.chk {
+    display: inline-block; width: 8px; height: 8px;
+    border: 1px solid var(--azul-medio);
+    margin-right: 5px; vertical-align: -1px; background: #ffffff;
+}
+.chk-on { background: var(--azul); border-color: var(--azul); }
+
+/* --- Imágenes ------------------------------------------------------------ */
+.marco-foto { break-inside: avoid; margin: 0 0 6px 0; }
+.marco-foto img { width: 100%; display: block; object-fit: cover; }
+.pie-foto {
+    font-size: 8.5px; color: var(--tinta-suave);
+    padding: 4px 0 0 0; text-align: center;
+}
+.sin-foto {
+    width: 100%; border: 1px dashed #cfd6e0; background: #fafbfd;
+    color: #9aa4b2; font-size: 9px; text-align: center;
+    display: flex; align-items: center; justify-content: center;
+}
+.coordenadas {
+    background: var(--fila); padding: 5px 8px; font-size: 9px;
+    text-align: center; margin: 6px 0;
+}
+.coordenadas .etiqueta { color: var(--azul-medio); font-weight: 600; }
+
+/* --- Bloque de firma ----------------------------------------------------- */
+.firma { break-inside: avoid; page-break-inside: avoid; padding-top: 8px; border-top: 1px solid var(--linea); }
+.firma .nombre { color: var(--azul); font-size: 11.5px; font-weight: 700; }
+.firma .cargo { font-size: 9.5px; color: var(--tinta); margin-top: 2px; }
+.firma .registro { font-size: 8.5px; color: var(--tinta-suave); line-height: 1.35; margin-top: 3px; }
+.firma img { display: block; max-width: 165px; max-height: 58px; object-fit: contain; margin-top: 6px; }
+.firma .pendiente { font-size: 8.5px; color: #b9c0ca; font-style: italic; margin-top: 10px; }
+.firma .legal { font-size: 7.8px; color: #8a929d; text-align: justify; line-height: 1.4; margin-top: 7px; }
+
+/* --- Cuadro de resultado de valores -------------------------------------- */
+table.resultado { width: 100%; border-collapse: collapse; font-size: 10px; table-layout: fixed; break-inside: avoid; }
+table.resultado td { padding: 6px 9px; }
+table.resultado .rv-etiqueta { color: var(--azul-medio); }
+table.resultado .rv-valor { text-align: right; font-weight: 600; }
+table.resultado .rv-pct { text-align: right; width: 20%; color: var(--tinta-suave); }
+table.resultado tr:nth-child(odd) { background: var(--fila); }
+table.resultado tr.total { background: var(--azul); }
+table.resultado tr.total td { color: #ffffff; font-weight: 700; font-size: 11.5px; }
+table.resultado tr.total .rv-etiqueta { color: #ffffff; }
+
+/* --- Anexos fotográficos ------------------------------------------------- */
+table.grid-anexos { width: 100%; border-collapse: separate; border-spacing: 0.5cm 0; table-layout: fixed; }
+table.grid-anexos > tbody > tr { break-inside: avoid; page-break-inside: avoid; }
+table.grid-anexos td { width: 50%; vertical-align: top; padding: 0; }
+table.grid-anexos td.vacia { border: none; }
+/*
+  REJILLA DE ANEXOS. Dos fotos por renglón, todas del mismo tamaño, como el
+  reporte fotográfico de la plantilla de referencia.
+
+  inline-block + text-align:center en vez de flex o grid: Chromium fragmenta
+  mal esos dos al imprimir y parte las cajas entre hojas. Con inline-block el
+  renglón incompleto queda centrado en la hoja en lugar de alineado a la
+  izquierda.
+
+  5,2 cm de alto deja TRES renglones por hoja (seis fotos) en los 19,9 cm
+  útiles, y mantiene la proporción apaisada de la referencia.
+*/
+.rejilla-anexos { text-align: center; font-size: 0; }
+.anexo {
+    display: inline-block;
+    width: 8.3cm;
+    margin: 0 0.18cm 0.45cm;
+    vertical-align: top;
+    text-align: left;
+    font-size: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+.anexo img { display: block; width: 100%; height: 5.2cm; object-fit: contain; background: #fafbfd; }
+/* Rótulo en barra, como el reporte fotográfico de la referencia. */
+.anexo .pie {
+    font-size: 9px;
+    color: var(--azul-medio);
+    font-weight: 600;
+    background: var(--fila);
+    padding: 3px 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* --- Textos legales ------------------------------------------------------ */
+.legales .parrafo { font-size: 9px; }
+.legales b { color: var(--azul-medio); }
+</style>

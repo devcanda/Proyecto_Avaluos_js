@@ -1,0 +1,69 @@
+<%
+/*
+  TEXTOS LEGALES (bloque 'seccion_textos_legales').
+  Empiezan en hoja nueva porque son un capítulo del informe, y fluyen en las
+  dos columnas: en una sola columna, a lo ancho de la hoja, el renglón queda
+  demasiado largo para leerse cómodo.
+*/
+%>
+
+
+    <div class="tarjeta">
+        <div class="titulo-seccion"><span class="vineta"></span>Condicionantes y salvedades al avalúo</div>
+        <p class="parrafo">Conforme al artículo 18 de la <b>Resolución 620</b>, del 23/09/2008, del IGAC; por la cual se establece la metodología para la realización de los avalúos ordenados por la Ley 388 de 1.997; en lo referente a los avalúos de inmuebles sometidos a régimen de propiedad horizontal; el presente avalúo se practicará únicamente para las áreas privadas que legalmente existan. Conforme a lo determinado en el <b>Art. 14 del Dcto. 1420 de 1998</b>; la compañía valuadora así como el valuador no serán responsables de la veracidad de la información recibida del solicitante, con excepción de la concordancia de la reglamentación urbanística que afecte o haya afectado al inmueble objeto del avalúo al momento de la realización de este.</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo">La información y antecedentes de propiedad asentados en el presente avalúo es la contenida en la documentación oficial proporcionada por el solicitante del propio avalúo y/o propietario del bien a valuar, la cual asumimos como correcta. Entre ella, podemos mencionar a la escritura de propiedad o documento que lo identifica legalmente, los planos arquitectónicos y el registro catastral (boleta predial).</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo"><b>Los valores</b> comerciales asignados a los inmuebles tienen que ver directamente con el área determinada en los documentos públicos suministrados por el interesado y áreas susceptibles de legalizar.</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo">El presente avalúo no tiene en cuenta para la determinación del valor aspectos de orden jurídico de ninguna índole.</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo">Se entienden incluidas dentro del valor del inmueble, como es técnica valuatoria común para inmuebles sometidos al régimen de propiedad horizontal, el valor proporcional de los bienes comunes.</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo">En cuanto a la incidencia que sobre el valor pueda tener la existencia de contratos de arrendamiento o de otro género, asumimos que el titular del derecho de propiedad tiene el uso y goce de todas las facultades que se derivan de este.</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo"><b>La presente tasación</b> no constituye un dictamen estructural, de cimentación o de cualquier otra rama de la ingeniería civil o la arquitectura que no sea objeto de la valuación, por lo tanto no puede ser utilizado para fines relacionados con esas ramas ni se asume responsabilidad por vicios ocultos u otras características del inmueble que no puedan ser apreciadas en una visita normal de inspección física para efectos de tasación. Incluso cuando se aprecien algunas características que puedan constituir anomalías con respecto al estado de conservación normal —según la vida útil consumida— de un inmueble o a su estructura, el valuador no asume mayor responsabilidad que así indicarlo cuando son detectadas, ya que aunque se presenten estados de conservación malos o ruinosos, es obligación del perito realizar la tasación según los criterios y normas vigentes y aplicables según el propósito del mismo.</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo"><b>Vigencia del avalúo:</b> De acuerdo a lo establecido por los decretos 1420/1998 y 422/2000, expedidos por el Ministerio de Hacienda y Crédito Público y el Ministerio de Desarrollo Económico, el presente avalúo comercial tiene una vigencia de un año, contado desde la fecha de expedición, siempre y cuando las condiciones físicas y normativas del inmueble valuado no sufran cambios significativos, así como tampoco se presenten variaciones representativas del mercado inmobiliario comparable.</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo"><b>El profesional que firma</b> declara que no tiene hoy, ni espera tener en el futuro, interés en la propiedad valorada; ni participación en los usos que se hagan del avalúo, ni con las personas que participen en la operación. Ha inspeccionado el inmueble y la información es la observada; los inconvenientes y limitaciones que pueda tener el bien y su vecindario están mencionados. Además, se mantendrá un nivel de confidencialidad acorde a las exigencias del solicitante. No es responsabilidad del valuador el uso de este informe para un fin distinto al que fue solicitado.</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo"><b>El presente avalúo es de uso exclusivo del(os) solicitante(s)</b> para el destino o propósito expresado en el mismo, por lo que no podrá ser utilizado para fines distintos.</p>
+    </div>
+
+    <div class="tarjeta">
+        <div class="titulo-seccion"><span class="vineta"></span>Metodología valuatoria</div>
+        <p class="parrafo"><b>Método físico, directo o enfoque de COSTOS:</b> es el proceso técnico necesario para estimar el costo de reproducción o de reemplazo de un bien similar al que se valúa, afectado por la depreciación atribuible a los factores de edad, estado de conservación y obsolescencia observados.</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo"><b>Método de capitalización de rentas o enfoque de INGRESOS:</b> es el procedimiento mediante el cual se estima el valor presente o capitalizado de los ingresos netos por rentas que produce o es susceptible de producir un inmueble a la fecha del avalúo durante un largo plazo (mayor a 50 años) de modo constante (a perpetuidad), descontados por una determinada tasa de capitalización (real) aplicable al caso en estudio.</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo"><b>Método comparativo o de MERCADO:</b> es el desarrollo analítico a través del cual se obtiene un valor que resulta de comparar el bien que se valúa (sujeto) con el precio ofertado o de venta de cuando menos tres bienes similares (comparables), ajustados por sus principales factores diferenciales (homologación).</p>
+    </div>
+</div>
+
+<%
+/* La definición de términos CIERRA el informe, como en la plantilla de
+   referencia, donde es el último capítulo. Antes abría los textos legales. */
+%>
+<div class="ancho-total <%= informe.capitulosEnHojaNueva ? 'hoja-nueva' : '' %>">
+    <div class="titulo-seccion"><span class="vineta"></span>Definición de términos y conceptos</div>
+</div>
+
+<div class="legales">
+    <div class="tarjeta">
+        <p class="parrafo"><b>AVALÚO:</b> Es el estudio o proceso mediante el cual se estima y documenta el valor de un bien raíz o bien inmueble, de acuerdo a la apreciación personal expresada por un profesional que cuenta con los conocimientos técnicos, aplique normas y procedimientos generalmente aceptados en esta especialidad y cuya ética y desempeño avalen la confiabilidad de su valuación.</p>
+    </div>
+    <div class="tarjeta">
+        <p class="parrafo"><b>VALOR COMERCIAL:</b> Es la cantidad estimada de dinero circulante a cambio de la cual el vendedor y el comprador del bien que se valúa, estando bien informados y sin ningún tipo de presión o apremio, estarían dispuestos a aceptar en efectivo por su enajenación con una promoción suficiente y adecuada a su mercado.</p>
+    </div>

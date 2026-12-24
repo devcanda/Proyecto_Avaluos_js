@@ -1,0 +1,77 @@
+<%
+/*
+  PORTADA (bloque 'seccion_general_imagenes').
+  Las tarjetas caen en el flujo de dos columnas en este orden; no hay una
+  rejilla fija que obligue a que izquierda y derecha midan lo mismo.
+  Cierra en hoja nueva porque la portada es, por norma, una hoja completa.
+*/
+const sinFoto = (alto, texto) => `<div class="sin-foto" style="height:${alto}">${texto}</div>`;
+%>
+
+<div class="tarjeta">
+    <div class="titulo-seccion"><span class="vineta"></span>Dirección</div>
+    <table class="pares"><tbody>
+        <tr><td colspan="2" style="font-weight:600; text-transform:uppercase; color:#1d429a;"><%= datos.Direccion || '' %></td></tr>
+    </tbody></table>
+    <%- pares([
+        ['Departamento', datos.Departamento],
+        ['Municipio', datos.Municipio],
+        ['Barrio', datos.Barrio],
+        ['Código DANE', datos.CodigoDane]
+    ]) %>
+</div>
+
+<div class="tarjeta marco-foto">
+    <% if (b64Fachada) { %>
+        <img src="<%= b64Fachada %>" style="height:6.6cm" />
+    <% } else { %>
+        <%- sinFoto('6.6cm', 'Fotografía de fachada no cargada') %>
+    <% } %>
+    <div class="pie-foto">Fachada general del inmueble</div>
+</div>
+
+<div class="tarjeta coordenadas">
+    <span class="etiqueta">Latitud</span> <%= datos.Latitud || '—' %>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <span class="etiqueta">Longitud</span> <%= datos.Longitud || '—' %>
+</div>
+
+<div class="tarjeta marco-foto">
+    <% if (b64Mapa) { %>
+        <img src="<%= b64Mapa %>" style="height:6.6cm" />
+    <% } else { %>
+        <%- sinFoto('6.6cm', 'Geolocalización no cargada') %>
+    <% } %>
+    <div class="pie-foto">Geolocalización satelital</div>
+</div>
+
+<div class="tarjeta">
+    <div class="titulo-seccion"><span class="vineta"></span>General</div>
+    <%- pares([
+        ['Fecha de visita', formatDate(datos.FechaDeVisita)],
+        ['Fecha del avalúo', formatDate(datos.FechaDelAvalio)],
+        ['Tipo de avalúo', datos.TipoDeAvaluo],
+        ['Finalidad del avalúo', datos.FinalidadDelAvaluo],
+        ['Objeto del avalúo', datos.ObjetoDelAvaluo],
+        ['Solicitante', (datos.Solicitante || '').toUpperCase()],
+        ['Número de documento', datos.NumeroDocumento],
+        ['Tipo de bien', datos.TipoDeBien],
+        ['Sector', datos.Sector],
+        /* ViviendaInteresSocial es tinyint: MySQL lo devuelve como número, por
+           eso se compara con String() y no con === '1', que nunca acertaba. */
+        ['Vivienda de interés social', String(datos.ViviendaInteresSocial) === '1' ? 'SÍ' : (String(datos.ViviendaInteresSocial) === '2' ? 'NO' : '')],
+        ['Estrato', datos.Estrato],
+        ['Producto', datos.Producto]
+    ]) %>
+</div>
+
+<div class="tarjeta">
+    <div class="titulo-seccion"><span class="vineta"></span>Matrícula inmobiliaria</div>
+    <%- matriz(
+        [{texto:'Tipo', ancho:'30%'}, {texto:'Número', ancho:'20%'}, {texto:'Tipo', ancho:'30%'}, {texto:'Número', ancho:'20%'}],
+        [[datos.matriculainmTipo1 || '', datos.matriculainmNumero1 || '', datos.matriculainmTipo2 || '', datos.matriculainmNumero2 || '']],
+        { vacio: 'Sin matrícula registrada' }
+    ) %>
+</div>
+
+<%- include('../_firma', { anchoCompleto: false }) %>

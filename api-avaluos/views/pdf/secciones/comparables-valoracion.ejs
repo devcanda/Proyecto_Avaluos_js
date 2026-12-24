@@ -1,0 +1,90 @@
+<%
+/*
+  COMPARABLES Y VALORACIÓN (bloque 'seccion_comparables_valoracion').
+  Las tablas de comparables y los cuadros de valoración van a ANCHO COMPLETO:
+  tienen siete y ocho columnas, y partidas a media página se vuelven ilegibles.
+  El resto (diagnóstico, firma) sigue en el flujo normal.
+*/
+%>
+
+<div class="ancho-total <%= informe.capitulosEnHojaNueva ? 'hoja-nueva' : '' %>">
+    <div class="titulo-seccion"><span class="vineta"></span>Comparables de inmuebles en venta semejantes en uso al sujeto</div>
+    <div class="subtitulo">Investigación de comparables</div>
+    <%- matriz(
+        [
+            {texto:'#', ancho:'4%', alinear:'center'},
+            {texto:'Dirección', ancho:'26%'},
+            {texto:'Edad', ancho:'8%', alinear:'center'},
+            {texto:'Área lote', ancho:'10%', alinear:'right'},
+            {texto:'Área constr.', ancho:'10%', alinear:'right'},
+            {texto:'Valor constr.', ancho:'13%', alinear:'right'},
+            {texto:'Valor comercial', ancho:'14%', alinear:'right'},
+            {texto:'Fuente', ancho:'15%'}
+        ],
+        (datos.ofertasMercado || []).map((of, i) => [
+            String(i + 1), of.direccion || '', of.edad || '', of.areaLote || '',
+            of.areaConstr || '', of.valorConstr || '', of.valorComercial || '', of.fuente || ''
+        ]).concat([
+            Object.assign(
+                ['', 'SUJETO', datos.Edad || '', datos.AreaLote || '', datos.AreaValorada || '', '', '', ''],
+                { clase: 'sujeto' }
+            )
+        ]),
+        { vacio: 'No hay comparables registrados' }
+    ) %>
+</div>
+
+<% if (datos.DVRDiagnostico) { %>
+<div class="tarjeta">
+    <div class="titulo-seccion"><span class="vineta"></span>Diagnóstico de valores de referencia</div>
+    <p class="parrafo"><%= datos.DVRDiagnostico %></p>
+</div>
+<% } %>
+
+<% if (valoracion.terreno > 0 || Number(datos.CVTArea) > 0) { %>
+<div class="ancho-total">
+    <div class="subtitulo">Cuadro de valoración · terreno</div>
+    <%- matriz(
+        ['Terreno', 'Descripción', {texto:'Área', alinear:'right'}, 'Unidad', {texto:'Valor m²', alinear:'right'}, {texto:'Precio total', alinear:'right'}, {texto:'Porcentaje', alinear:'right'}],
+        [
+            ['Lote', datos.CVTDescripcion || '', fmtNumero(datos.CVTArea), datos.CVTUniadDeMedida || '', fmtMoneda(datos.CVTValorUnitario), fmtMoneda(valoracion.terreno), fmtPorcentaje(valoracion.pctTerreno)],
+            Object.assign(['Subtotal terreno', '', fmtNumero(datos.CVTArea), '', '', fmtMoneda(valoracion.terreno), fmtPorcentaje(valoracion.pctTerreno)], { clase: 'total' })
+        ],
+        { primeraEsEtiqueta: true }
+    ) %>
+</div>
+<% } %>
+
+<% if (valoracion.edificaciones > 0 || Number(datos.CVEArea) > 0) { %>
+<div class="ancho-total">
+    <div class="subtitulo">Cuadro de valoración · edificaciones</div>
+    <%- matriz(
+        ['Edificaciones', 'Descripción', {texto:'Área', alinear:'right'}, 'Unidad', {texto:'Valor m²', alinear:'right'}, {texto:'Precio total', alinear:'right'}, {texto:'Porcentaje', alinear:'right'}],
+        [
+            ['Construcción', datos.CVEDescripcion || '', fmtNumero(datos.CVEArea), datos.CVEUniadDeMedida || '', fmtMoneda(datos.CVEValorUnitario), fmtMoneda(valoracion.edificaciones), fmtPorcentaje(valoracion.pctEdificaciones)],
+            Object.assign(['Subtotal edificaciones', '', fmtNumero(datos.CVEArea), '', '', fmtMoneda(valoracion.edificaciones), fmtPorcentaje(valoracion.pctEdificaciones)], { clase: 'total' })
+        ],
+        { primeraEsEtiqueta: true }
+    ) %>
+</div>
+<% } %>
+
+<%
+/* RESULTADO DE VALORES: es el dato que el cliente busca primero, así que va a
+   ancho completo y cierra el capítulo. */
+%>
+<% if (valoracion.total > 0) { %>
+<div class="ancho-total">
+    <div class="titulo-seccion"><span class="vineta"></span>Resultado de valores</div>
+    <table class="resultado"><tbody>
+        <% if (valoracion.terreno > 0) { %>
+            <tr><td class="rv-etiqueta">Valor terreno</td><td class="rv-valor"><%= fmtMoneda(valoracion.terreno) %></td><td class="rv-pct"><%= fmtPorcentaje(valoracion.pctTerreno) %></td></tr>
+        <% } %>
+        <% if (valoracion.edificaciones > 0) { %>
+            <tr><td class="rv-etiqueta">Valor construcción</td><td class="rv-valor"><%= fmtMoneda(valoracion.edificaciones) %></td><td class="rv-pct"><%= fmtPorcentaje(valoracion.pctEdificaciones) %></td></tr>
+        <% } %>
+        <tr class="total"><td class="rv-etiqueta">Valor comercial total</td><td class="rv-valor" colspan="2"><%= fmtMoneda(valoracion.total) %></td></tr>
+    </tbody></table>
+</div>
+<% } %>
+

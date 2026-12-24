@@ -1,0 +1,120 @@
+<%
+/* PREDIO Y DOTACIÓN (bloque 'seccion_predio_dotacion') */
+const dcLabels = ['A.A. Central', 'BBQ', 'Bicicletero', 'Bomba eyect', 'Calefacción', 'Cancha multiuso', 'Cancha Squash', 'CCTV', 'Citofonía', 'Club house', 'Equipo de presión', 'Garajes residentes', 'Garajes visitantes', 'Gimnasio', 'Golfito', 'Guardería', 'Juegos niños', 'Piscina', 'Planta eléctrica', 'Portería', 'Salón comunal', 'Salón de juegos', 'Sauna', 'Shut basuras', 'Tanque de agua', 'Teatrino', 'Terraza comunal', 'Turco', 'Vigilancia 24 horas', 'Zonas verdes', 'Otros'];
+/*
+  Cada rótulo apunta a SU columna, escrita entera. Antes el nombre se derivaba
+  del rótulo quitando lo que no fuera letra, y eso fallaba en 15 de las 31
+  casillas: las tildes y las mayúsculas interiores se perdían —'Portería' daba
+  'DCPortera' y la columna es 'DCPorteria'—, así que la casilla salía siempre
+  vacía por más que el avalúo la tuviera marcada. El avalúo 11 tiene
+  DCSalonComunal = 1 y el informe consultaba DCSalncomunal.
+
+  Los nombres de columna NO siguen una regla: hay abreviaturas ('DCBombaEyec')
+  y preposiciones que a veces están y a veces no ('DCTanqueDeAgua' frente a
+  'DCCanchaMultiuso'). Por eso van uno a uno y no se derivan.
+*/
+const dcCampos = {
+    'A.A. Central': 'DCAACentral', 'BBQ': 'DCBBQ', 'Bicicletero': 'DCBicicletero',
+    'Bomba eyect': 'DCBombaEyec', 'Calefacción': 'DCCalefaccion',
+    'Cancha multiuso': 'DCCanchaMultiuso', 'Cancha Squash': 'DCCanchaSquash',
+    'CCTV': 'DCCCTV', 'Citofonía': 'DCCitofonia', 'Club house': 'DCClubHouse',
+    'Equipo de presión': 'DCEquipoDePresion', 'Garajes residentes': 'DCGarajesResidentes',
+    'Garajes visitantes': 'DCGarajesVisitantes', 'Gimnasio': 'DCGimnasio',
+    'Golfito': 'DCGolfito', 'Guardería': 'DCGuarderia', 'Juegos niños': 'DCJuegosNinos',
+    'Piscina': 'DCPiscina', 'Planta eléctrica': 'DCPlantaElectrica',
+    'Portería': 'DCPorteria', 'Salón comunal': 'DCSalonComunal',
+    'Salón de juegos': 'DCSalonDeJuegos', 'Sauna': 'DCSauna',
+    'Shut basuras': 'DCShutBasuras', 'Tanque de agua': 'DCTanqueDeAgua',
+    'Teatrino': 'DCTeatrino', 'Terraza comunal': 'DCTerrazaComunal',
+    'Turco': 'DCTurco', 'Vigilancia 24 horas': 'DCVigilancia24Horas',
+    'Zonas verdes': 'DCZonaVerde', 'Otros': 'DCOtros'
+};
+const dcItems = dcLabels.map(lbl => ({ label: lbl, on: datos[dcCampos[lbl]] }));
+%>
+
+<div class="tarjeta">
+    <div class="titulo-seccion"><span class="vineta"></span>Predio</div>
+    <div class="subtitulo">Servicios</div>
+    <%- paresCuadruples([
+        [['Acueducto', datos.PredioAcueducto || 'No tiene'], ['Alcantarillado', datos.PredioAlcantarillado || 'No tiene']],
+        [['Energía eléctrica', datos.PredioEnergiaElectrica || 'No tiene'], ['Gas natural', datos.PredioGasNatural || 'No tiene']],
+        [['Telefonía', datos.PredioTelefonia || 'No tiene']]
+    ]) %>
+</div>
+
+<div class="tarjeta larga">
+    <div class="subtitulo">Dependencias</div>
+    <%- paresCuadruples([
+        [['Alcobas', datos.PredioAlcobas], ['Alcoba de servicio', datos.PredioAlcobaDeServicio]],
+        [['Balcón', datos.PredioBalcon], ['Baño de servicio', datos.PredioBanoDeServicio]],
+        [['Baño privado', datos.PredioBanoPrivado], ['Baño social', datos.PredioBanoSocial]],
+        [['Cocina', datos.PredioCocina], ['Comedor', datos.PredioComedor]],
+        [['Estar habitación', datos.PredioEstarHabitacion], ['Estudio', datos.PredioEstudio]],
+        [['Jardín', datos.PredioJardin], ['Patio interior', datos.PredioPatioInterior]],
+        [['Sala', datos.PredioSala], ['Terraza', datos.PredioTerraza]],
+        [['Zona de ropas', datos.PredioZonaDeRopas], ['Closet', datos.PredioCloset]],
+        [['Predio subdividido', datos.PredioSubdivididoFisicamente]]
+    ]) %>
+</div>
+
+<div class="tarjeta">
+    <div class="subtitulo">Estado de la edificación</div>
+    <%- matriz(
+        ['Tipo', 'Calidad', 'Estado'],
+        [
+            ['Carpintería metálica', datos.CarpinteriaMetalicaCalidad || '', datos.CarpinteriaMetalicaEstado || ''],
+            ['Carpintería en madera', datos.CarpinteriaEnMaderaCalidad || '', datos.CarpinteriaEnMaderaEstado || ''],
+            ['Pisos', datos.PisosCalidad || '', datos.PisosEstado || ''],
+            ['Muros', datos.MurosCalidad || '', datos.MurosEstado || ''],
+            ['Techos', datos.TechosCalidad || '', datos.TechosEstado || ''],
+            ['Cocina', datos.CocinaCalidad || '', datos.CocinaEstado || ''],
+            ['Baños', datos.BanosCalidad || '', datos.BanosEstado || '']
+        ],
+        { primeraEsEtiqueta: true }
+    ) %>
+</div>
+
+<div class="tarjeta">
+    <div class="subtitulo">Garajes</div>
+    <%- paresCuadruples([
+        [['Total cupos de parqueo', datos.PredioTotalCuposDeParqueo], ['Uso exclusivo', datos.PredioUsoExclusivo]],
+        [['Bahía comunal', datos.PredioBahiaComunal], ['Cubierto', datos.PredioCubierto]],
+        [['Descubierto', datos.PredioDescubierto], ['Doble', datos.PredioDoble]],
+        [['Privado', datos.PredioPrivado], ['Sencillo', datos.PredioSencillo]],
+        [['Servidumbre', datos.PredioServidumbre]]
+    ]) %>
+</div>
+
+<div class="tarjeta">
+    <div class="subtitulo">Otros</div>
+    <%- paresCuadruples([
+        [['Bodega', datos.PredioBodega], ['Depósito', datos.PredioDeposito]],
+        [['Tipo de depósito', datos.PredioTipoDeDeposito], ['Oficina', datos.PredioOficina]],
+        [['Local', datos.PredioLocal]]
+    ]) %>
+</div>
+
+<% if (datos.acabadosEdificacion && datos.acabadosEdificacion.length) { %>
+<div class="tarjeta<%= datos.acabadosEdificacion.length > 8 ? ' larga' : '' %>">
+    <div class="titulo-seccion"><span class="vineta"></span>Edificación · acabados</div>
+    <%- matriz(
+        ['Recinto', 'Pisos', 'Muros'],
+        datos.acabadosEdificacion.map(a => [a.recinto || '', a.pisos || '', a.muros || '']),
+        { primeraEsEtiqueta: true }
+    ) %>
+</div>
+<% } %>
+
+<div class="tarjeta larga">
+    <div class="titulo-seccion"><span class="vineta"></span>Dotación comunal</div>
+    <%- paresCuadruples([
+        [['Valor admón.', datos.DCValorAdmon], ['Mensualidad', datos.DCMensualidad]],
+        /* Ascensores y vigilancia privada se capturan como texto (el avalúo 11
+           guarda "1"), no como casilla: van con su valor para no perder el dato. */
+        [['Ascensores', datos.DCAscensores], ['Vigilancia privada', datos.DCVigilanciaPrivada]],
+        [['Valor admón. m²', datos.DCValorAdmonM2], ['Vigilancia privada', datos.DCVigilanciaPrivada]],
+        [['Ascensores', datos.DCAscensores]]
+    ]) %>
+    <div class="subtitulo">Dotación disponible</div>
+    <%- renderChecks(dcItems, 2) %>
+</div>

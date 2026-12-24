@@ -2,855 +2,131 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <style>
-        /*
-          @page va SIN márgenes a propósito. El membrete es una imagen
-          position:fixed anclada al área de contenido: si se declara un margen
-          aquí, la imagen se recorta en ese borde y desaparecen la franja de
-          contacto y la barra azul del pie. La reserva del pie se hace con el
-          <tfoot> de la tabla de maquetación (ver más abajo).
-        */
-        @page { margin: 0; size: letter; }
-        * { box-sizing: border-box; }
-        body { font-family: 'Helvetica', 'Arial', sans-serif; color: #333; font-size: 10px; line-height: 1.4; margin: 0; padding: 0; }
-
-        /* ESTILOS CORPORATIVOS GLOBALES */
-        .corp-title { color: #1d429a; font-weight: bold; font-size: 14px; margin-bottom: 12px; text-transform: uppercase; }
-        .corp-bullet { display: inline-block; width: 6px; height: 6px; background-color: #1d429a; margin-right: 8px; vertical-align: middle; }
-        .zebra-table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 18px; table-layout: auto; }
-        .zebra-table tr:nth-child(odd) { background-color: #f4f6f9; }
-        .zebra-table tr:nth-child(even) { background-color: #ffffff; }
-        .zebra-table td { padding: 5px 8px; border: none; }
-        .zebra-label { color: #2d56a0; font-weight: normal; width: 45%; }
-        .zebra-value { color: #333333; width: 55%; }
-        .zebra-table-2 { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 18px; table-layout: auto; }
-        .zebra-table-2 th { background-color: #f4f6f9; color: #2d56a0; font-weight: bold; padding: 5px 8px; text-align: left; }
-        .zebra-table-2 td { padding: 5px 8px; color: #333333; }
-        .zebra-table-2 tr:nth-child(even) { background-color: #f4f6f9; }
-        .corp-badge { background: #1d429a; color: white; padding: 5px 10px; font-weight: bold; font-size: 11px; display: inline-block; text-transform: uppercase; margin-bottom: 8px; }
-        .corp-subtitle { color: #2d56a0; font-size: 11px; margin-top: 9px; margin-bottom: 4px; font-weight: bold; }
-        .corp-text { font-size: 11px; text-align: justify; line-height: 1.45; color: #333; margin-top: 2px; }
-
-        /*
-          Las palabras NO se cortan a la mitad. El diseño anterior combinaba
-          word-wrap:break-word con table-layout:fixed en columnas de ~83px y
-          producía "Pavimentada s", "Alcantarillad o", "INTERCONE XION",
-          "FERROCONCRE TO". Ahora las tablas reparten el ancho según su
-          contenido (table-layout:auto) y nunca se rompe dentro de la palabra.
-        */
-        .zebra-table td, .zebra-table-2 td, .zebra-table-2 th,
-        .comparables-table td, .comparables-table th {
-            word-break: normal;
-            overflow-wrap: normal;
-            hyphens: none;
-        }
-        /* Única excepción: códigos largos sin espacios (cédula catastral, CHIP,
-           matrícula) que de otro modo desbordarían la celda. */
-        .txt-codigo { overflow-wrap: anywhere; word-break: break-all; }
-
-        .fondo-membrete {
-            position: fixed;
-            top: <%= configMembrete.ejeY || 0 %>mm;
-            left: <%= configMembrete.ejeX || 0 %>mm;
-            width: <%= configMembrete.escala || 100 %>%;
-            z-index: -1000;
-        }
-
-        /* MARCO DE PÁGINA: thead/tfoot reservan el espacio del membrete en CADA hoja */
-        table.page-layout { width: 100%; border-collapse: collapse; border: none; }
-        table.page-layout > thead > tr > td { height: 3.8cm; border: none; padding: 0; }
-        /*
-          ESTA es la reserva del pie, y se repite en todas las hojas porque
-          Chromium repite <tfoot> al fragmentar la tabla. No se puede sustituir
-          por el margen de page.pdf(): ese margen queda anulado por @page y solo
-          sirve para ubicar la numeración de páginas. Reducirlo hacía que el
-          texto se montara sobre la franja de contacto del membrete.
-        */
-        table.page-layout > tfoot > tr > td { height: 4.2cm; border: none; padding: 0; }
-        table.page-layout > tbody > tr > td { padding: 0.2cm 2cm; border: none; }
-
-        .titulo-documento { font-weight: bold; text-transform: uppercase; margin-bottom: 15px; clear: both; letter-spacing: 0.5px;}
-        table.data-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; page-break-inside: avoid; background: rgba(255,255,255,0.96); }
-        table.data-table th, table.data-table td { border: 1px solid #dee2e6; padding: 5px 6px; text-align: left; font-size: 9.5px; }
-        table.data-table th { background-color: #f4f6f9; color: #1a2b4c; width: 23%; font-weight: bold; }
-        table.data-table td { width: 27%; color: #444; }
-        .comparables-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 11px; }
-        .comparables-table th, .comparables-table td { border: 1px solid #dee2e6; padding: 5px 6px; }
-        .comparables-table th { background-color: #f4f6f9; color: #2d56a0; font-weight: bold; }
-        .comparables-table td { color: #333; }
-        /* La fila SUJETO va en azul corporativo: el texto DEBE ir en blanco.
-           Antes .comparables-table td{color:#333} le ganaba por especificidad
-           al color:white heredado y quedaba texto oscuro sobre fondo oscuro. */
-        .comparables-table tr.row-sujeto { background: #1d429a; }
-        .comparables-table tr.row-sujeto td { color: #ffffff; font-weight: bold; border-color: #1d429a; }
-        .comparables-table tr.row-total td { background: #ffffff; color: #333; font-weight: normal; border: 1px solid #dee2e6; }
-        .comparables-table tr.row-total td.label-total { background: #1d429a; color: #ffffff; font-weight: bold; text-align: right; border-color: #1d429a; }
-
-        /*
-          MAQUETACIÓN A 2 COLUMNAS DETERMINISTA.
-          Reemplaza el column-count (CSS multicolumna), que en medios paginados
-          llenaba la columna izquierda de toda la hoja antes de pasar a la derecha
-          y separaba los títulos de su contenido. Aquí cada fila es un par fijo
-          de tarjetas y no se parte entre hojas.
-        */
-        table.grid-2 { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 4px; }
-        table.grid-2 > tbody > tr { page-break-inside: avoid; break-inside: avoid; }
-        table.grid-2 > tbody > tr.row-flow { page-break-inside: auto; break-inside: auto; }
-        table.grid-2 > tbody > tr > td { width: 50%; vertical-align: top; padding: 0 12px 16px 0; border: none; }
-        table.grid-2 > tbody > tr > td + td { padding-right: 0; padding-left: 12px; }
-        table.grid-2 > tbody > tr > td.full { width: 100%; padding-left: 0; padding-right: 0; }
-
-        /* Un título nunca queda huérfano al final de la hoja */
-        .corp-title, .corp-subtitle, .foto-box { page-break-after: avoid; break-after: avoid; }
-
-        /*
-          Granularidad de paginación: lo indivisible es la FILA DE TABLA, no el
-          bloque completo. Antes .card-block era indivisible y, al no caber en
-          el espacio restante, saltaba entero dejando media hoja en blanco.
-          Ahora el contenido llena la hoja y solo se corta entre filas, que es
-          un corte natural y legible.
-        */
-        .zebra-table tr, .zebra-table-2 tr, .comparables-table tr,
-        table.check-grid > tbody > tr, table.data-table tr {
-            page-break-inside: avoid;
-            break-inside: avoid;
-        }
-
-        /*
-          SELECCIONABLES: rejilla alineada, como la plantilla de referencia.
-          Columnas fijas + filas cebra: la vista puede recorrer la columna en
-          vez de rastrear texto corrido. La casilla es cuadrada (selección
-          múltiple), rellena cuando está marcada. La etiqueta va en gris
-          neutro para que lo que resalte sea el estado, no el texto.
-        */
-        table.check-grid { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.5px; margin: 4px 0 12px 0; }
-        table.check-grid td { padding: 5px 7px; border: 1px solid #e6eaf0; color: #333; }
-        table.check-grid tr:nth-child(even) td { background-color: #f4f6f9; }
-        table.check-grid td.vacia { border: none; background: transparent; }
-        .chk { display: inline-block; width: 9px; height: 9px; border: 1px solid #2d56a0; margin-right: 6px; vertical-align: -1px; background-color: transparent; }
-        .chk-on { background-color: #2d56a0; }
-
-        /* RESULTADO DE VALORES: el dato más importante del informe, destacado
-           como en la plantilla de referencia. */
-        table.resultado-valores { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; margin-bottom: 4px; page-break-inside: avoid; break-inside: avoid; }
-        table.resultado-valores td { padding: 5px 10px; border: 1px solid #dee2e6; }
-        .rv-label { width: 50%; color: #2d56a0; font-weight: bold; }
-        .rv-valor { width: 32%; text-align: right; color: #333; }
-        .rv-pct { width: 18%; text-align: right; color: #666; }
-        table.resultado-valores tr.rv-total td { background-color: #1d429a; border-color: #1d429a; color: #ffffff; font-weight: bold; font-size: 13px; }
-
-        /* CIERRE DE LA VALORACIÓN: datos del valuador y, debajo, su firma. */
-        .firma-cierre { margin-top: 10px; border-top: 1px solid #ddd; padding-top: 10px; page-break-inside: avoid; break-inside: avoid; }
-        .firma-nombre { color: #1d429a; font-size: 14px; font-weight: bold; margin-bottom: 4px; }
-        .firma-cargo { font-size: 11px; color: #333; margin-bottom: 6px; }
-        .firma-registro { font-size: 10px; color: #666; line-height: 1.3; }
-        .firma-img { display: block; max-width: 200px; max-height: 62px; object-fit: contain; margin-top: 10px; }
-        .firma-pendiente { color: #ccc; font-style: italic; font-size: 10px; margin-top: 10px; }
-
-        /* TEXTOS LEGALES: bloque largo que sí debe fluir entre hojas, pero sin
-           dejar líneas sueltas ni separar un párrafo de su título. */
-        .textos-legales { font-size: 11px; text-align: justify; margin-bottom: 15px; line-height: 1.45; }
-        .textos-legales p { margin: 0 0 8px 0; orphans: 3; widows: 3; page-break-inside: avoid; break-inside: avoid; }
-
-        /* ANEXOS FOTOGRÁFICOS */
-        .foto-box { background:#f4f6f9; padding:5px; border:1px solid #ccc; font-weight:bold; color:#1a2b4c; font-size:10px; margin-bottom:5px; text-align: center; }
-        table.grid-fotos { width: 100%; border-collapse: separate; border-spacing: 14px 0; table-layout: fixed; }
-        table.grid-fotos > tbody > tr { page-break-inside: avoid; break-inside: avoid; }
-        table.grid-fotos > tbody > tr > td { width: 50%; vertical-align: top; border: 1px solid #1a2b4c; padding: 8px; background: #ffffff; text-align: center; }
-        table.grid-fotos > tbody > tr > td.vacia { border: none; background: transparent; }
-        .foto-caption { background-color: #f4f6f9; color: #1a2b4c; padding: 6px; font-size: 10px; font-weight: bold; border-bottom: 1px solid #1a2b4c; margin-bottom: 8px; text-transform: uppercase; }
-        /* Contenedor de dimensión fija + object-fit:contain: la foto nunca se
-           deforma ni desborda, cualquiera sea su resolución u orientación. */
-        .foto-img { width: 100%; height: 190px; object-fit: contain; display: block; }
-        .foto-fallback { width: 100%; height: 190px; border: 1px dashed #ccc; color: #999; font-size: 10px; text-align: center; line-height: 190px; }
-
-        /*
-          CAPÍTULO "ANEXOS": una foto debajo de la otra, sin cuadro delimitador.
-          Se usa tabla de una sola columna porque la fila (<tr>) es la unidad de
-          paginación fiable en Chromium: el pie nunca se separa de su imagen.
-          max-height 300px deja 2 fotos por hoja con holgura (área útil ~709px
-          en la primera hoja, ya descontado el título).
-        */
-        table.grid-anexos { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        table.grid-anexos > tbody > tr { page-break-inside: avoid; break-inside: avoid; }
-        table.grid-anexos > tbody > tr > td { width: 100%; border: none; background: transparent; padding: 0 0 20px 0; text-align: center; }
-        .anexo-caption { color: #1d429a; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-bottom: 6px; text-align: center; }
-        .anexo-img { display: block; margin: 0 auto; max-width: 100%; max-height: 300px; }
-        .anexo-fallback { max-width: 100%; height: 300px; border: 1px dashed #ccc; color: #999; font-size: 10px; text-align: center; line-height: 300px; }
-    </style>
+    <title>Informe de avalúo</title>
+    <%- include('pdf/_estilos') %>
 </head>
+<%
+/*
+  ARMAZÓN DEL INFORME.
+
+  Aquí no hay maquetación: solo el orden de los capítulos, que lo decide el
+  Gestor de Plantillas (la lista `bloques`). Cada capítulo vive en su propio
+  archivo bajo views/pdf/secciones/, y el aspecto de todos ellos sale del
+  sistema de diseño en views/pdf/_estilos.ejs.
+
+  El membrete NO está en este documento: se dibuja en los márgenes de la hoja
+  (ver opcionesPDF en src/pdf/contexto.js), que es lo que permite que el
+  cuerpo sea un flujo continuo en dos columnas en vez de una rejilla rígida.
+*/
+const esCapitulo = (t) => ['seccion_textos_legales', 'seccion_croquis', 'seccion_comparables_valoracion', 'seccion_anexos_fotograficos'].includes(t);
+const hayBloquesDespues = (i) => bloques.slice(i + 1).some(b => b.tipo !== 'seccion_croquis' || b64Croquis);
+%>
 <body>
-    <img src="<%= b64MembreteFinal %>" class="fondo-membrete" />
-    <table class="page-layout">
-        <thead><tr><td></td></tr></thead>
-        <tbody>
-            <tr>
-                <td>
-                    <% bloques.forEach(bloque => { %>
+    <%
+    /*
+      MARCA DE AGUA.
 
-                        <% if (bloque.tipo === 'titulo') { %>
-                            <div class="titulo-documento" style="text-align: <%= bloque.alineacion || 'center' %>; font-size: <%= bloque.fontSize || '13px' %>; color: <%= bloque.color || '#1a2b4c' %>; margin-top: 20px;">
-                                <%- procesarVariables(bloque.contenido) %>
-                            </div>
-                        <% } %>
+      Es la MISMA imagen del membrete, a tamaño de hoja completa y anclada al
+      borde del papel (de ahí los desplazamientos negativos, que descuentan los
+      márgenes). De ella solo interesa la parte central —el escudo y el
+      nombre—: las franjas de arriba y abajo ya las pinta el marco de la hoja.
 
-                        <% if (bloque.tipo === 'texto_libre') { %>
-                            <div style="text-align: <%= bloque.alineacion || 'left' %>; margin-bottom: 15px; font-size: 11px;">
-                                <%- procesarVariables(bloque.contenido) %>
-                            </div>
-                        <% } %>
+      Por eso va dentro de una ventana con overflow:hidden del tamaño exacto
+      del área de contenido. Sin esa ventana, Chromium pinta el elemento fijo
+      una vez por hoja SIN recortarlo, y como la imagen mide más que el área de
+      contenido, las copias de las hojas vecinas se cuelan: se veía la cabecera
+      del membrete repetida a media página.
 
-                        <% if (bloque.tipo === 'tabla_info') { %>
-                            <table class="data-table">
-                                <% let colArray = bloque.columnas || []; %>
-                                <% for(let i = 0; i < colArray.length; i += 2) { %>
-                                    <tr>
-                                        <th><%- procesarVariables(colArray[i].label) %></th>
-                                        <td><%- procesarVariables(colArray[i].campo) %></td>
-                                        <% if(colArray[i+1]) { %>
-                                            <th><%- procesarVariables(colArray[i+1].label) %></th>
-                                            <td><%- procesarVariables(colArray[i+1].campo) %></td>
-                                        <% } else { %>
-                                            <th colspan="2"></th>
-                                        <% } %>
-                                    </tr>
-                                <% } %>
-                            </table>
-                        <% } %>
+      Se repite en todas las hojas porque los elementos fijos se vuelven a
+      pintar en cada página impresa, y va detrás del texto (z-index negativo).
+    */
+    const m = configMembrete || {};
+    const escala = m.escala || 100;
+    const anchoMarca = (parseFloat(marco.anchoHoja) * escala / 100).toFixed(2) + 'cm';
+    %>
+    <% if (b64MembreteFinal) { %>
+        <div class="ventana-marca">
+            <img src="<%= b64MembreteFinal %>" class="marca-agua" style="
+                top: calc(-<%= marco.bandaSuperior %> + <%= m.ejeY || 0 %>mm);
+                left: calc(-<%= marco.margenLateral %> + <%= m.ejeX || 0 %>mm);
+                width: <%= anchoMarca %>;" />
+        </div>
+    <% } %>
 
-                        <% if (bloque.tipo === 'imagenes_portada') { %>
-                            <table class="grid-fotos">
-                                <tr>
-                                    <td>
-                                        <div class="foto-caption">FACHADA GENERAL DEL INMUEBLE</div>
-                                        <% if (b64Fachada) { %>
-                                            <img src="<%= b64Fachada %>" class="foto-img" style="height: <%= bloque.alturaFachada || '240px' %>;" />
-                                        <% } else { %>
-                                            <div class="foto-fallback" style="height: <%= bloque.alturaFachada || '240px' %>; line-height: <%= bloque.alturaFachada || '240px' %>;">Fotografía no cargada</div>
-                                        <% } %>
-                                    </td>
-                                    <td>
-                                        <div class="foto-caption">GEOLOCALIZACIÓN SATELITAL</div>
-                                        <% if (b64Mapa) { %>
-                                            <img src="<%= b64Mapa %>" class="foto-img" style="height: <%= bloque.alturaFachada || '240px' %>;" />
-                                        <% } else { %>
-                                            <div class="foto-fallback" style="height: <%= bloque.alturaFachada || '240px' %>; line-height: <%= bloque.alturaFachada || '240px' %>;">Captura no cargada</div>
-                                        <% } %>
-                                    </td>
-                                </tr>
-                            </table>
-                        <% } %>
+    <main class="flujo">
+        <% bloques.forEach((bloque, indice) => { %>
 
-                        <% if (bloque.tipo === 'seccion_general_imagenes') { %>
-                            <table style="width: 100%; border:none; margin-bottom:0; table-layout: fixed; page-break-after: always;">
-                                <tr>
-                                    <td style="width: 50%; vertical-align: top; padding-right: 20px;">
-                                        <div class="corp-title"><span class="corp-bullet"></span>DIRECCIÓN</div>
-                                        <table class="zebra-table">
-                                            <tr><td colspan="2" style="font-weight: bold; text-transform: uppercase; padding-bottom: 8px;"><%= datos.Direccion || '' %></td></tr>
-                                            <tr><td class="zebra-label">Departamento</td><td class="zebra-value"><%= datos.Departamento || '' %></td></tr>
-                                            <tr><td class="zebra-label">Municipio</td><td class="zebra-value"><%= datos.Municipio || '' %></td></tr>
-                                            <tr><td class="zebra-label">Barrio</td><td class="zebra-value"><%= datos.Barrio || '' %></td></tr>
-                                            <tr><td class="zebra-label">Código DANE</td><td class="zebra-value"><%= datos.CodigoDane || '' %></td></tr>
-                                        </table>
-                                        <% if (b64Fachada) { %>
-                                            <img src="<%= b64Fachada %>" style="width:100%; height:250px; margin-top:5px; object-fit:cover;" />
-                                        <% } else { %>
-                                            <div style="width:100%; height:250px; margin-top:5px; border:1px solid #eee; background:#f9f9f9; text-align:center; line-height:250px; color:#999; font-size:11px;">Sin Fachada</div>
-                                        <% } %>
-                                        <div style="font-size: 11px; font-weight: bold; margin-top: 8px; margin-bottom: 10px; background: #f4f6f9; padding: 6px; text-align: center; border-radius: 4px;"><span style="color: #2d56a0;">📍 Latitud:</span> <span style="color: #333333;"><%= datos.Latitud || '4.099315' %></span> &nbsp;&nbsp;&nbsp; <span style="color: #2d56a0;">🗺️ Longitud:</span> <span style="color: #333333;"><%= datos.Longitud || '-76.176867' %></span></div>
-                                        <% if (b64Mapa) { %>
-                                            <img src="<%= b64Mapa %>" style="width:100%; height:250px; object-fit:cover;" />
-                                        <% } else { %>
-                                            <div style="width:100%; height:250px; border:1px solid #eee; background:#f9f9f9; text-align:center; line-height:250px; color:#999; font-size:11px;">Sin Mapa</div>
-                                        <% } %>
-                                    </td>
-                                    <td style="width: 50%; vertical-align: top; padding-left: 10px;">
-                                        <div class="corp-title"><span class="corp-bullet"></span>GENERAL</div>
-                                        <table class="zebra-table">
-                                            <tr><td class="zebra-label">Fecha de visita</td><td class="zebra-value"><%= formatDate(datos.FechaDeVisita) %></td></tr>
-                                            <tr><td class="zebra-label">Fecha del avalúo</td><td class="zebra-value"><%= formatDate(datos.FechaDelAvalio) %></td></tr>
-                                            <tr><td class="zebra-label">Tipo de avalúo</td><td class="zebra-value"><%= datos.TipoDeAvaluo || '' %></td></tr>
-                                            <tr><td class="zebra-label">Finalidad del avalúo</td><td class="zebra-value"><%= datos.FinalidadDelAvaluo || '' %></td></tr>
-                                            <tr><td class="zebra-label">Objeto del avalúo</td><td class="zebra-value"><%= datos.ObjetoDelAvaluo || '' %></td></tr>
-                                            <tr><td class="zebra-label">Solicitante</td><td class="zebra-value" style="text-transform: uppercase;"><%= datos.Solicitante || '' %></td></tr>
-                                            <tr><td class="zebra-label">Tipo de documento</td><td class="zebra-value"><%= datos.NumeroDocumento || '' %></td></tr>
-                                            <tr><td class="zebra-label">Tipo de bien</td><td class="zebra-value"><%= datos.TipoDeBien || '' %></td></tr>
-                                            <tr><td class="zebra-label">Sector</td><td class="zebra-value"><%= datos.Sector || '' %></td></tr>
-                                            <tr><td class="zebra-label">Vivienda</td><td class="zebra-value"><%= datos.Vivienda === '1' ? 'SI' : (datos.Vivienda === '2' ? 'NO' : '') %></td></tr>
-                                            <tr><td class="zebra-label">Estrato</td><td class="zebra-value"><%= datos.Estrato || '' %></td></tr>
-                                            <tr><td class="zebra-label">Producto</td><td class="zebra-value"><%= datos.Producto || '' %></td></tr>
-                                        </table>
+            <% if (bloque.tipo === 'seccion_general_imagenes') { %>
+                <%- include('pdf/secciones/portada') %>
+                <%
+                /* La portada es una hoja completa: lo que siga arranca en la
+                   siguiente. El separador solo se emite si de verdad viene algo
+                   detrás, para no dejar una hoja en blanco al final. */
+                %>
+                <% if (hayBloquesDespues(indice)) { %>
+                    <div class="ancho-total cierra-hoja"></div>
+                <% } %>
+            <% } %>
 
-                                        <div class="corp-title" style="margin-top: 10px;"><span class="corp-bullet"></span>MATRÍCULA INMOBILIARIA</div>
-                                        <table class="zebra-table-2" style="margin-bottom: 10px;">
-                                            <tr><th style="width:30%;">TIPO</th><th style="width:20%;">NÚMERO</th><th style="width:30%;">TIPO</th><th style="width:20%;">NÚMERO</th></tr>
-                                            <tr><td><%= datos.matriculainmTipo1 || '' %></td><td><%= datos.matriculainmNumero1 || '' %></td><td><%= datos.matriculainmTipo2 || '' %></td><td><%= datos.matriculainmNumero2 || '' %></td></tr>
-                                        </table>
+            <% if (bloque.tipo === 'seccion_areas_normatividad') { %>
+                <%- include('pdf/secciones/areas-normatividad') %>
+            <% } %>
 
-                                        <!-- CAJA DE FIRMA -->
-                                        <div style="margin-top: 10px; border-top: 1px solid #ddd; padding-top: 8px;">
-                                            <div style="color: #1d429a; font-size: 14px; font-weight: bold; margin-bottom: 4px;">Diego Antonio Candamil Rengifo</div>
-                                            <table style="width: 100%; border:none; margin-bottom: 12px;">
-                                                <tr>
-                                                    <td style="width: 60%; vertical-align: top; padding: 0;">
-                                                        <div style="font-size: 11px; color: #333; margin-bottom: 6px;">Valuador</div>
-                                                        <div style="font-size: 10px; color: #666; line-height: 1.3;">
-                                                            R.A.A. AVAL-94355782<br/>
-                                                            Inmuebles Urbanos-Rurales
-                                                        </div>
-                                                    </td>
-                                                    <td style="width: 40%; vertical-align: middle; text-align: right; padding: 0;">
-                                                        <% if (b64Firma) { %>
-                                                            <img src="<%= b64Firma %>" style="max-width:160px; max-height: 60px; object-fit: contain;" />
-                                                        <% } else { %>
-                                                            <div style="height:40px; color:#ccc; font-style:italic; font-size:10px; text-align:right; line-height:40px;">(Firma pendiente)</div>
-                                                        <% } %>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                            <div style="font-size: 9px; color: #777; text-align: justify; line-height: 1.45;">
-                                                Diego A. Candamil Nit. 94.355.782, hace constar que el presente avalúo fue revisado
-                                                y aprobado por su área técnica. Este documento ha sido firmado digitalmente, con
-                                                un certificado de firma digital provisto por una entidad de certificación digital
-                                                autorizada por la Superintendencia de industria y comercio, de conformidad con lo
-                                                dispuesto por los artículos 28 de la ley 527 de 1999 y 15 del decreto 1747 de 2000.<br/>
-                                                En caso que el presente documento se encuentre impreso, este tendrá la connotación
-                                                de copia simple del original electrónico.
-                                            </div>
-                                        </div>
-                                    </td>
-                                </tr>
-                            </table>
-                        <% } %>
+            <% if (bloque.tipo === 'seccion_sector') { %>
+                <%- include('pdf/secciones/sector') %>
+            <% } %>
 
-                        <% if (bloque.tipo === 'seccion_sector') { %>
-                            <table class="grid-2">
-                                <tbody>
-                                    <tr class="row-flow">
-                                        <td>
-                                            <div class="card-block">
-                                                <div class="corp-title"><span class="corp-bullet"></span>Sector</div>
-                                                <table class="zebra-table-2" style="margin-bottom: 8px;">
-                                                    <tr><td style="color:#2d56a0; width:45%;">Demanda/Interés</td><td><%= datos.DemandaInteres || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Uso predominante</td><td><%= datos.UsoPredominante || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Legalidad</td><td><%= datos.Legalidad || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Transporte</td><td><%= datos.Transporte || '' %></td></tr>
-                                                </table>
+            <% if (bloque.tipo === 'seccion_predio_dotacion') { %>
+                <%- include('pdf/secciones/predio-dotacion') %>
+            <% } %>
 
-                                                <div class="corp-subtitle" style="margin-top: 10px;">Impacto ambiental negativo</div>
-                                                <%- renderChecks([
-                                                    { label: 'Aire', on: datos.Aire },
-                                                    { label: 'Aguas Servidas', on: datos.AguasServidas },
-                                                    { label: 'Basura', on: datos.Basura },
-                                                    { label: 'Inseguridad', on: datos.Inseguridad },
-                                                    { label: 'Ruido', on: datos.Ruido }
-                                                ], 2) %>
-                                                <% if (datos.SectorObservaciones) { %>
-                                                    <div class="corp-subtitle">Observaciones</div>
-                                                    <p class="corp-text"><%= datos.SectorObservaciones %></p>
-                                                <% } %>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="card-block">
-                                                <div class="corp-title"><span class="corp-bullet"></span>Edificación estructura</div>
-                                                <table class="zebra-table-2" style="margin-bottom: 8px;">
-                                                    <tr><td style="color:#2d56a0;">Estado de la construcción</td><td><%= datos.EstadoDeLaConstruccion || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Avance (en construcción)</td><td><%= datos.AvanceEnConstruccion || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Estado de conservación</td><td><%= datos.EstadoDeConservacion || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">No. de pisos del inmueble</td><td><%= datos.NoDePisosDelInmueble || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Número de sótanos</td><td><%= datos.NumeroDeSotanos || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Vida útil</td><td><%= datos.VidaUtil || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Vida remanente</td><td><%= datos.VidaRemanente || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Año de construcción</td><td><%= datos.YearDeConstruccion || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Edad</td><td><%= datos.Edad || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Estructura</td><td><%= datos.Estructura || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Material de Estructura</td><td><%= datos.MaterialDeEstructura || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Estado</td><td><%= datos.EstructuraEstado || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Remodelado</td><td><%= datos.Remodelado || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Uso Actual Predominante</td><td><%= datos.UsoActualPredominante || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Ajuste sismorresistente</td><td><%= datos.AjusteSismorresistente || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Cubierta</td><td><%= datos.Cubierta || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Fachada</td><td><%= datos.Fachada || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Tipo de fachada en metros</td><td><%= datos.TipoDeFachadaEnMetros || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Estructura reforzada</td><td><%= datos.EstructuraReforzada || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Daños previos</td><td><%= datos.DanosPrevios || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Material de construcción</td><td><%= datos.MaterialDeConstruccion || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Iluminación</td><td><%= datos.Iluminacion || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Ventilación</td><td><%= datos.Ventilacion || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Irregularidad planta</td><td><%= datos.IrregularidadPlanta || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Irregularidad altura</td><td><%= datos.IrregularidadAltura || '' %></td></tr>
-                                                </table>
-                                                <% if (datos.ComentariosDeLaEstructura) { %>
-                                                    <div class="corp-subtitle">Comentarios de la estructura</div>
-                                                    <p class="corp-text"><%= datos.ComentariosDeLaEstructura %></p>
-                                                <% } %>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr class="row-flow">
-                                        <td>
-                                            <div class="card-block">
-                                                <div class="corp-title"><span class="corp-bullet"></span>Equipamiento</div>
-                                                <table class="comparables-table">
-                                                    <tr>
-                                                        <th>EQUIPAMIENTO</th>
-                                                        <th>NIVEL DE EQUIPAMIENTO</th>
-                                                        <th>DISTANCIA APROX EN METROS</th>
-                                                    </tr>
-                                                    <tr><td style="color:#2d56a0;">Áreas Verdes</td><td><%= datos.AreasVerdesNE || '' %></td><td><%= datos.AreasVerdesDAM || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Asistencial</td><td><%= datos.AsistencialNE || '' %></td><td><%= datos.AsistencialDAM || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Comercial</td><td><%= datos.ComercialNE || '' %></td><td><%= datos.ComercialDAM || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Escolar</td><td><%= datos.EscolarNE || '' %></td><td><%= datos.EscolarDAM || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Estacionamientos</td><td><%= datos.EstacionamientosNE || '' %></td><td><%= datos.EstacionamientosDAM || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Áreas recreativas</td><td><%= datos.AreasRecreativasNE || '' %></td><td><%= datos.AreasRecreativasDAM || '' %></td></tr>
-                                                </table>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="card-block">
-                                                <div class="corp-title"><span class="corp-bullet"></span>Infraestructura urbana del sector</div>
-                                                <table class="zebra-table-2" style="margin-bottom: 8px;">
-                                                    <tr><td style="color:#2d56a0;">Vías de acceso</td><td><%= datos.ViasDeAcceso || '' %></td><td style="color:#2d56a0;">Pavimentadas</td><td><%= datos.Pavimentadas || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Andenes</td><td><%= datos.Andenes || '' %></td><td style="color:#2d56a0;">Sardineles</td><td><%= datos.Sardineles || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Acueducto</td><td><%= datos.Acueducto || '' %></td><td style="color:#2d56a0;">Alcantarillado</td><td><%= datos.Alcantarillado || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Energía eléctrica</td><td><%= datos.EnergiaElectrica || '' %></td><td style="color:#2d56a0;">Telefonía</td><td><%= datos.Telefonia || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Gas natural</td><td colspan="3"><%= datos.GasNatural || '' %></td></tr>
-                                                </table>
+            <% if (bloque.tipo === 'seccion_comparables_valoracion') { %>
+                <%- include('pdf/secciones/comparables-valoracion') %>
+            <% } %>
 
-                                                <div class="corp-subtitle">Amoblamiento urbano</div>
-                                                <%- renderChecks([
-                                                    { label: 'Alamedas', on: datos.Alamedas },
-                                                    { label: 'Alumbrado', on: datos.Alumbrado },
-                                                    { label: 'Arborización', on: datos.Arborizacion },
-                                                    { label: 'Ciclorutas', on: datos.Ciclorutas },
-                                                    { label: 'Paradero', on: datos.Paradero },
-                                                    { label: 'Parques', on: datos.Parques },
-                                                    { label: 'Zonas verdes', on: datos.ZonasVerdes }
-                                                ], 2) %>
+            <% if (bloque.tipo === 'seccion_croquis' && b64Croquis) { %>
+                <%- include('pdf/secciones/croquis') %>
+            <% } %>
 
-                                                <div class="corp-subtitle">Perspectivas de valorización</div>
-                                                <p class="corp-text"><%= datos.PerspectivasDeValorizacion || '' %></p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        <% } %>
+            <% if (bloque.tipo === 'seccion_textos_legales') { %>
+                <%- include('pdf/secciones/textos-legales') %>
+            <% } %>
 
-                        <% if (bloque.tipo === 'seccion_areas_normatividad') { %>
-                            <table class="grid-2">
-                                <tbody>
-                                    <tr class="row-flow">
-                                        <td>
-                                            <div class="corp-title"><span class="corp-bullet"></span>Aspectos Jurídicos</div>
-                                            <table class="zebra-table">
-                                                <tr><td class="zebra-label">Propietario</td><td class="zebra-value"><%= datos.Propietario || '' %></td></tr>
-                                                <tr><td class="zebra-label">Número de escritura</td><td class="zebra-value"><%= datos.NumeroDeEscritura || '' %></td></tr>
-                                                <tr><td class="zebra-label">Fecha</td><td class="zebra-value"><%= formatDate(datos.AspJFecha) %></td></tr>
-                                                <tr><td class="zebra-label">Número de notaría</td><td class="zebra-value"><%= datos.NumeroDeNotaria || '' %></td></tr>
-                                                <tr><td class="zebra-label">Municipio</td><td class="zebra-value"><%= datos.AspMunicipio || '' %></td></tr>
-                                                <tr><td class="zebra-label">Departamento</td><td class="zebra-value"><%= datos.AspDepartamento || '' %></td></tr>
-                                                <tr><td class="zebra-label">CHIP</td><td class="zebra-value txt-codigo"><%= datos.Chip || '' %></td></tr>
-                                                <tr><td class="zebra-label">Cédula catastral</td><td class="zebra-value txt-codigo"><%= datos.CedulaCatastral || '' %></td></tr>
-                                                <tr><td class="zebra-label">Tipo de propiedad</td><td class="zebra-value"><%= datos.TipoDePropiedad || '' %></td></tr>
-                                                <tr><td class="zebra-label">Coeficiente de copropiedad</td><td class="zebra-value"><%= datos.CoeficienteDeCopropiedad || '' %></td></tr>
-                                                <tr><td class="zebra-label">Licencia de construcción</td><td class="zebra-value"><%= datos.LicenciaDeConstruccion || '' %></td></tr>
-                                            </table>
-                                        </td>
-                                        <td>
-                                            <div class="corp-title"><span class="corp-bullet"></span>Descripción General</div>
-                                            <p class="corp-text" style="margin-bottom: 15px;"><%= datos.DescripcionGeneral || '' %></p>
-                                        </td>
-                                    </tr>
-                                    <tr class="row-flow">
-                                        <td>
-                                            <div class="card-block">
-                                                <div class="corp-title"><span class="corp-bullet"></span>Información de Áreas y Normatividad</div>
+            <% if (bloque.tipo === 'seccion_anexos_fotograficos' && anexos.length > 0) { %>
+                <%- renderAnexos(anexos) %>
+            <% } %>
 
-                                                <div class="corp-subtitle" style="margin-top: 0; margin-bottom: 8px;">Información del área</div>
-                                                <div class="corp-badge">ÁREA LOTE</div>
-                                                <div style="display:inline-block; margin-left: 15px; color:#333; font-weight:bold; font-size:11px;"><%= areaM2(datos.AreaLote) %></div>
-                                                <table class="zebra-table">
-                                                    <tr><td class="zebra-label">Forma</td><td class="zebra-value"><%= datos.Forma || '' %></td></tr>
-                                                    <tr><td class="zebra-label">Topografía</td><td class="zebra-value"><%= datos.Topografia || '' %></td></tr>
-                                                    <tr><td class="zebra-label">Frente</td><td class="zebra-value"><%= datos.Frente || '' %></td></tr>
-                                                    <tr><td class="zebra-label">Fondo</td><td class="zebra-value"><%= datos.Fondo || '' %></td></tr>
-                                                    <tr><td class="zebra-label">Relación de frente/fondo</td><td class="zebra-value"><%= datos.RelacionFrenteFondo || '' %></td></tr>
-                                                </table>
+            <% if (['titulo', 'texto_libre', 'tabla_info', 'imagenes_portada'].includes(bloque.tipo)) { %>
+                <%- include('pdf/secciones/bloques-libres', { bloque }) %>
+            <% } %>
 
-                                                <div class="corp-subtitle" style="margin-bottom: 8px;">Normas de uso de suelo</div>
-                                                <table class="zebra-table">
-                                                    <tr><td class="zebra-label">Decreto/Acuerdo</td><td class="zebra-value"><%= datos.DecretoAcuerdo || '' %></td></tr>
-                                                    <tr><td class="zebra-label">Uso principal</td><td class="zebra-value"><%= datos.UsoPrincipal || '' %></td></tr>
-                                                    <tr><td class="zebra-label">Aislamiento lateral posterior</td><td class="zebra-value"><%= datos.AislamientoPosterior || datos.AislamientoLateral || '' %></td></tr>
-                                                    <tr><td class="zebra-label">Índice de construcción</td><td class="zebra-value"><%= datos.IndiceDeConstruccion || '0' %></td></tr>
-                                                </table>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="card-block">
-                                                <div class="corp-subtitle" style="margin-top: 0; margin-bottom: 8px;">Áreas construidas</div>
-                                                <div class="corp-badge">ÁREA VALORADA</div>
-                                                <div style="display:inline-block; margin-left: 15px; color:#333; font-weight:bold; font-size:11px;"><%= areaM2(datos.AreaValorada) %></div>
-                                                <table class="zebra-table">
-                                                    <tr><td class="zebra-label">Área medida en la inspección</td><td class="zebra-value"><%= areaM2(datos.AreaMedidaEnLaInspeccion) %></td></tr>
-                                                    <tr><td class="zebra-label">Área registrada en título</td><td class="zebra-value"><%= areaM2(datos.AreaRegistradaEnTitulo) %></td></tr>
-                                                    <tr><td class="zebra-label">Área susceptible de legalización</td><td class="zebra-value"><%= areaM2(datos.AreaSusceptibleDeLegalizacion) %></td></tr>
-                                                    <tr><td class="zebra-label">Área catastral</td><td class="zebra-value"><%= areaM2(datos.AreaCatastral) %></td></tr>
-                                                    <tr><td class="zebra-label">Área licencia de construcción</td><td class="zebra-value"><%= datos.AreaLicenciaDeConstruccion || '' %></td></tr>
-                                                </table>
+        <% }); %>
 
-                                                <% if (datos.AreaValoradaObservaciones) { %>
-                                                    <div class="corp-subtitle">Observaciones</div>
-                                                    <p class="corp-text" style="color:#555;"><%= datos.AreaValoradaObservaciones %></p>
-                                                <% } %>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr class="row-flow">
-                                        <td>
-                                            <div class="card-block">
-                                                <div class="corp-title"><span class="corp-bullet"></span>Oferta y Demanda</div>
-                                                <table style="width: 100%; border:none; margin-bottom: 10px; table-layout: fixed;">
-                                                    <tr>
-                                                        <td style="width: 60%; vertical-align: middle; padding: 0;">
-                                                            <div class="corp-badge" style="margin-bottom: 0;">TIEMPO ESPERADO DE<br/>COMERCIALIZACIÓN</div>
-                                                        </td>
-                                                        <td style="width: 40%; vertical-align: middle; text-align: right; padding: 0;">
-                                                            <div style="color:#1d429a; font-weight:bold; font-size:12px;"><%= datos.TiempoEsperadoDeComercializacion || '0' %></div>
-                                                        </td>
-                                                    </tr>
-                                                </table>
+        <%
+        /* Compatibilidad: si la plantilla guardada todavía no incluye el bloque
+           de anexos, el capítulo se agrega al final para no perder las fotos. */
+        %>
+        <% if (anexos.length > 0 && !bloques.some(b => b.tipo === 'seccion_anexos_fotograficos')) { %>
+            <%- renderAnexos(anexos) %>
+        <% } %>
 
-                                                <% if (datos.ComportamientoOfertayDemanda) { %>
-                                                    <div class="corp-subtitle">Comportamiento oferta y demanda</div>
-                                                    <p class="corp-text"><%= datos.ComportamientoOfertayDemanda %></p>
-                                                <% } %>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="card-block">
-                                                <% if (datos.DescripcionSectorInmobiliario) { %>
-                                                    <div class="corp-subtitle" style="margin-top: 0;">Descripción sector, actividad inmobiliaria, vías importantes</div>
-                                                    <p class="corp-text"><%= datos.DescripcionSectorInmobiliario %></p>
-                                                <% } %>
+        <%
+        /*
+          FIRMA DE CIERRE.
 
-                                                <% if (datos.ActualidadEdificadora) { %>
-                                                    <div class="corp-subtitle">Actualidad edificadora</div>
-                                                    <p class="corp-text"><%= datos.ActualidadEdificadora %></p>
-                                                <% } %>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        <% } %>
+          Va aquí, al final de todo, y no al final del capítulo de valoración.
+          Allí quedaba atrapada entre dos fronteras duras —el capítulo que la
+          precede llena la hoja y los anexos arrancan en hoja nueva—, así que se
+          quedaba sola en una página con 15 cm en blanco debajo. Es el hueco más
+          grande que dejaba el informe y salía igual con cualquier juego de
+          datos. Al cerrar el documento aprovecha el espacio que sobra en la
+          última hoja.
 
-                        <% if (bloque.tipo === 'seccion_predio_dotacion') { %>
-                            <table class="grid-2">
-                                <tbody>
-                                    <tr class="row-flow">
-                                        <td>
-                                            <div class="card-block">
-                                                <div class="corp-title"><span class="corp-bullet"></span>Predio</div>
-                                                <div class="corp-subtitle" style="margin-top: 0;">Servicios</div>
-                                                <table class="zebra-table-2" style="margin-bottom: 8px;">
-                                                    <tr><td style="color:#2d56a0;">Acueducto</td><td><%= datos.P_Acueducto || 'No tiene' %></td><td style="color:#2d56a0;">Alcantarillado</td><td><%= datos.P_Alcantarillado || 'No tiene' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Energía eléctrica</td><td><%= datos.P_Energia || 'No tiene' %></td><td style="color:#2d56a0;">Gas natural</td><td><%= datos.P_Gas || 'No tiene' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Telefonía</td><td colspan="3"><%= datos.P_Telefonia || 'No tiene' %></td></tr>
-                                                </table>
-                                                <div class="corp-subtitle">Dependencias</div>
-                                                <table class="zebra-table-2" style="margin-bottom: 8px;">
-                                                    <tr><td style="color:#2d56a0;">Alcobas</td><td><%= datos.PredioAlcobas || '' %></td><td style="color:#2d56a0;">Alcoba de servicio</td><td><%= datos.PredioAlcobaServicio || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Balcón</td><td><%= datos.PredioBalcon || '' %></td><td style="color:#2d56a0;">Baño de servicio</td><td><%= datos.PredioBanoServicio || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Baño privado</td><td><%= datos.PredioBanoPrivado || '' %></td><td style="color:#2d56a0;">Baño social</td><td><%= datos.PredioBanoSocial || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Cocina</td><td><%= datos.PredioCocina || '' %></td><td style="color:#2d56a0;">Comedor</td><td><%= datos.PredioComedor || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Estar habitación</td><td><%= datos.PredioEstarHabitacion || '' %></td><td style="color:#2d56a0;">Estudio</td><td><%= datos.PredioEstudio || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Jardín</td><td><%= datos.PredioJardin || '' %></td><td style="color:#2d56a0;">Patio interior</td><td><%= datos.PredioPatioInterior || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Sala</td><td><%= datos.PredioSala || '' %></td><td style="color:#2d56a0;">Terraza</td><td><%= datos.PredioTerraza || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Zona de ropas</td><td><%= datos.PredioZonaDeRopas || '' %></td><td style="color:#2d56a0;">Closet</td><td><%= datos.PredioCloset || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Predio subdividido</td><td colspan="3"><%= datos.PredioPredioSubdividido || '' %></td></tr>
-                                                </table>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="card-block">
-                                                <div class="corp-subtitle" style="margin-top: 0;">Estado de la edificación</div>
-                                                <table class="zebra-table-2" style="margin-bottom: 8px;">
-                                                    <tr><th style="width:34%;">TIPO</th><th style="width:33%;">CALIDAD</th><th style="width:33%;">ESTADO</th></tr>
-                                                    <tr><td style="color:#2d56a0;">Carpintería Metálica</td><td><%= datos.CarpinteriaMetalicaCalidad || '' %></td><td><%= datos.CarpinteriaMetalicaEstado || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Carpintería en Madera</td><td><%= datos.CarpinteriaEnMaderaCalidad || '' %></td><td><%= datos.CarpinteriaEnMaderaEstado || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Pisos</td><td><%= datos.PisosCalidad || '' %></td><td><%= datos.PisosEstado || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Muros</td><td><%= datos.MurosCalidad || '' %></td><td><%= datos.MurosEstado || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Techos</td><td><%= datos.TechosCalidad || '' %></td><td><%= datos.TechosEstado || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Cocina</td><td><%= datos.CocinaCalidad || '' %></td><td><%= datos.CocinaEstado || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Baños</td><td><%= datos.BanosCalidad || '' %></td><td><%= datos.BanosEstado || '' %></td></tr>
-                                                </table>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td>
-                                            <div class="card-block">
-                                                <div class="corp-subtitle" style="margin-top: 0;">Garajes</div>
-                                                <table class="zebra-table-2" style="margin-bottom: 8px;">
-                                                    <tr><td style="color:#2d56a0;">Total Cupos de Parqueo</td><td><%= datos.PredioTotalCuposDeParqueo || '' %></td><td style="color:#2d56a0;">Uso exclusivo</td><td><%= datos.PredioUsoExclusivo || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Bahía comunal</td><td><%= datos.PredioBahiaComunal || '' %></td><td style="color:#2d56a0;">Cubierto</td><td><%= datos.PredioCubierto || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Descubierto</td><td><%= datos.PredioDescubierto || '' %></td><td style="color:#2d56a0;">Doble</td><td><%= datos.PredioDoble || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Privado</td><td><%= datos.PredioPrivado || '' %></td><td style="color:#2d56a0;">Sencillo</td><td><%= datos.PredioSencillo || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Servidumbre</td><td colspan="3"><%= datos.PredioServidumbre || '' %></td></tr>
-                                                </table>
-                                                <div class="corp-subtitle">Otros</div>
-                                                <table class="zebra-table-2" style="margin-bottom: 8px;">
-                                                    <tr><td style="color:#2d56a0;">Bodega</td><td><%= datos.PredioBodega || '' %></td><td style="color:#2d56a0;">Depósito</td><td><%= datos.PredioDeposito || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Tipo de depósito</td><td><%= datos.PredioTipoDeposito || '' %></td><td style="color:#2d56a0;">Oficina</td><td><%= datos.PredioOficina || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Local</td><td colspan="3"><%= datos.PredioLocal || '' %></td></tr>
-                                                </table>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <div class="card-block">
-                                                <div class="corp-title"><span class="corp-bullet"></span>Edificación Acabados</div>
-                                                <table class="comparables-table">
-                                                    <tr>
-                                                        <th>Acabados por recinto</th>
-                                                        <th>Acabados Pisos</th>
-                                                        <th>Acabados Muros</th>
-                                                    </tr>
-                                                    <% if (Array.isArray(datos.acabadosEdificacion) && datos.acabadosEdificacion.length > 0) { %>
-                                                        <% datos.acabadosEdificacion.forEach(a => { %>
-                                                        <tr>
-                                                            <td><%= a.recinto || '' %></td>
-                                                            <td><%= a.pisos || '' %></td>
-                                                            <td><%= a.muros || '' %></td>
-                                                        </tr>
-                                                        <% }) %>
-                                                    <% } else { %>
-                                                        <tr><td colspan="3" style="text-align:center;">Sin detalles de acabados</td></tr>
-                                                    <% } %>
-                                                </table>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr class="row-flow">
-                                        <td class="full" colspan="2">
-                                            <div class="card-block">
-                                                <div class="corp-title"><span class="corp-bullet"></span>Dotación Comunal</div>
-                                                <table class="zebra-table-2" style="margin-bottom: 8px;">
-                                                    <tr><td style="color:#2d56a0; width:25%;">Valor Admón.</td><td style="width:25%;"><%= datos.DCValorAdmon || '' %></td><td style="color:#2d56a0; width:25%;">Mensualidad</td><td style="width:25%;"><%= datos.DCMensualidad || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Valor admón m²</td><td><%= datos.DCValorAdmonM2 || '' %></td><td style="color:#2d56a0;">Vigilancia Priv.</td><td><%= datos.DCVigilanciaPrivada || '' %></td></tr>
-                                                    <tr><td style="color:#2d56a0;">Ascensores</td><td colspan="3"><%= datos.DCAscensores || '' %></td></tr>
-                                                </table>
-                                                <%
-                                                const dcLabels = ['A.A. Central', 'BBQ', 'Bicicletero', 'Bomba eyect', 'Calefacción', 'Cancha multiuso', 'Cancha Squash', 'CCTV', 'Citofonía', 'Club house', 'Equipo de presión', 'Garajes residentes', 'Garajes visitantes', 'Gimnasio', 'Golfito', 'Guardería', 'Juegos niños', 'Piscina', 'Planta eléctrica', 'Portería', 'Salón comunal', 'Salón de juegos', 'Sauna', 'Shut basuras', 'Tanque de agua', 'Teatrino', 'Terraza comunal', 'Turco', 'Vigilancia 24 horas', 'Zonas verdes', 'Otros'];
-                                                const dcItems = dcLabels.map(lbl => {
-                                                    let field = 'DC' + lbl.replace(/[^a-zA-Z]/g, '');
-                                                    if (lbl === 'Bomba eyect') field = 'DCBombaEyect';
-                                                    if (lbl === 'Equipo de presión') field = 'DCEquipoPresion';
-                                                    if (lbl === 'Juegos niños') field = 'DCJuegosNinos';
-                                                    if (lbl === 'Shut basuras') field = 'DCShutBasuras';
-                                                    if (lbl === 'Zonas verdes') field = 'DCZonaVerde';
-                                                    if (lbl === 'Vigilancia 24 horas') field = 'DCVigilancia24Horas';
-                                                    if (lbl === 'A.A. Central') field = 'DCAACentral';
-                                                    return { label: lbl, on: datos[field] };
-                                                });
-                                                %>
-                                                <%- renderChecks(dcItems, 4) %>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        <% } %>
-
-                        <% if (bloque.tipo === 'seccion_textos_legales') { %>
-                            <div style="page-break-before: always;"></div>
-                            <div class="textos-legales">
-                                <div class="corp-title"><span class="corp-bullet"></span>Definición de Términos y Conceptos</div>
-                                <p><b>AVALÚO:</b> Es el estudio o proceso mediante el cual se estima y documenta el valor de un bien raíz o bien inmueble, de acuerdo a la apreciación personal expresada por un profesional que cuenta con los conocimientos técnicos, aplique normas y procedimientos generalmente aceptados en esta especialidad y cuya ética y desempeño avalen la confiabilidad de su valuación.</p>
-                                <p><b>VALOR COMERCIAL:</b> Es la cantidad estimada de dinero circulante a cambio de la cual el vendedor y el comprador del bien que se valúa, estando bien informados y sin ningún tipo de presión o apremio, estarían dispuestos a aceptar en efectivo por su enajenación con una promoción suficiente y adecuada a su mercado.</p>
-
-                                <div class="corp-title" style="margin-top: 20px;"><span class="corp-bullet"></span>Condicionantes y Salvedades al Avalúo</div>
-                                <p>Conforme al artículo 18 de la <b>Resolución 620</b>, del 23/09/2008, del IGAC; por la cual se establece la metodología para la realización de los avalúos ordenados por la Ley 388 de 1.997; en lo referente a los avalúos de inmuebles sometidos a régimen de propiedad horizontal; el presente avalúo se practicará únicamente para las áreas privadas que legalmente existan. Conforme a lo determinado en el <b>Art. 14 del Dcto. 1420 de 1998</b>; la compañía valuadora así como el valuador no serán responsables de la veracidad de la información recibida del solicitante, con excepción de la concordancia de la reglamentación urbanística que afecte o haya afectado al inmueble objeto del avalúo al momento de la realización de este.</p>
-                                <p>La información y antecedentes de propiedad asentados en el presente Avalúo es la contenida en la documentación oficial proporcionada por el solicitante del propio Avalúo y/o propietario del bien a valuar, la cual asumimos como correcta. Entre ella, podemos mencionar a la escritura de propiedad o documento que lo identifica legalmente, los planos arquitectónicos y el registro catastral (boleta predial).</p>
-                                <p><b>Los valores</b> comerciales asignados a los inmuebles, tienen que ver directamente con el área determinada en los documentos públicos suministrados por el interesado y áreas susceptibles de legalizar.</p>
-                                <p>El presente avalúo no tiene en cuenta para la determinación del valor aspectos de orden jurídico de ninguna índole.</p>
-                                <p>Se entienden incluidas dentro del valor del inmueble, como es técnica valuatoria común para inmuebles sometidos al régimen de propiedad horizontal, el valor proporcional de los bienes comunes.</p>
-                                <p>En cuanto a la incidencia que sobre el valor pueda tener la existencia de contratos de arrendamiento o de otro género, asumimos que el titular del derecho de propiedad tiene el uso y goce de todas las facultades que se derivan de este.</p>
-                                <p><b>La presente tasación</b> no constituye un dictamen estructural, de cimentación o de cualquier otra rama de la ingeniería civil o la arquitectura que no sea objeto de la valuación, por lo tanto no puede ser utilizado para fines relacionados con esas ramas ni se asume responsabilidad por vicios ocultos u otras características del inmueble que no puedan ser apreciadas en una visita normal de inspección física para efectos de tasación. Incluso cuando se aprecien algunas características que puedan constituir anomalías con respecto al estado de conservación normal -según la vida útil consumida- de un inmueble o a su estructura, el valuador no asume mayor responsabilidad que así indicarlo cuando son detectadas, ya que aunque se presenten estados de conservación malos o ruinosos, es obligación del perito realizar la tasación según los criterios y normas vigentes y aplicables según el propósito del mismo.</p>
-                                <p><b>Vigencia del avalúo:</b> De acuerdo a lo establecido por los decretos 1420/1998 y 422/2000, expedidos por el Ministerio de Hacienda y Crédito Público y ministerio de Desarrollo Económico, el presente avalúo comercial tiene una vigencia de un año, contado desde la fecha de expedición, siempre y cuando las condiciones físicas y normativas del inmueble valuado, no sufran cambios significativos, así como tampoco se presenten variaciones representativas del mercado inmobiliario comparable.</p>
-                                <p><b>El profesional que firma</b> declara que no tiene hoy, ni espera tener en el futuro, interés en la propiedad valorada; ni participación en los usos que se hagan del avalúo, ni con las personas que participen en la operación. Ha inspeccionado el inmueble y la información es la observada; los inconvenientes y limitaciones que pueda tener el bien y su vecindario, están mencionados. Además, se mantendrá un nivel de confidencialidad, acorde a las exigencias del solicitante. No es responsabilidad del valuador, el uso de este informe, para un fin distinto al que fue solicitado.</p>
-                                <p><b>El presente Avalúo es de USO exclusivo del(os) solicitante(s)</b> para el destino o propósito expresado en el mismo, por lo que no podrá ser utilizado para fines distintos.</p>
-
-                                <div class="corp-title" style="margin-top: 20px;"><span class="corp-bullet"></span>Metodología Valuatoria</div>
-                                <p><b>Método Físico, Directo o enfoque de COSTOS</b>, es el proceso técnico necesario para estimar el costo de reproducción o de reemplazo de un bien similar al que se valúa, afectado por la Depreciación atribuible a los factores de Edad, Estado de Conservación y Obsolescencia observados.</p>
-                                <p><b>Método de Capitalización de Rentas o enfoque de INGRESOS</b>, es el procedimiento mediante el cual se estima el valor presente o capitalizado de los ingresos netos por rentas que produce o es susceptible de producir un inmueble a la fecha del avalúo durante un largo plazo (mayor a 50 años) de modo constante (a perpetuidad), descontados por una determinada tasa de capitalización (real) aplicable al caso en estudio.</p>
-                                <p><b>Método Comparativo o de MERCADO</b>, es el desarrollo analítico a través del cual se obtiene un valor que resulta de comparar el bien que se valúa (sujeto) con el precio ofertado ó de venta de cuando menos tres bienes similares (comparables), ajustados por sus principales factores diferenciales (homologación).</p>
-                            </div>
-                        <% } %>
-
-                        <%
-                          /* "Usos Propuestos" se eliminó: su contenido ("M 01 A",
-                             "Comercial C3...", "Estaciones de Servicio...") era data
-                             fija del avalúo de INFITULUA y se imprimía igual en todos
-                             los informes. Si algún día se necesita, debe alimentarse
-                             de campos del formulario, no de texto incrustado. */
-                        %>
-
-                        <%
-                          /* El croquis solo se imprime si de verdad hay imagen. Antes se
-                             emitía siempre una caja vacía de 800px que gastaba una hoja
-                             completa y desbordaba a la siguiente. */
-                        %>
-                        <% if (bloque.tipo === 'seccion_croquis' && b64Croquis) { %>
-                            <div style="page-break-before: always;"></div>
-                            <div class="corp-title"><span class="corp-bullet"></span>Croquis</div>
-                            <img src="<%= b64Croquis %>" style="width:100%; max-height:19cm; object-fit:contain;" />
-                        <% } %>
-
-                        <% if (bloque.tipo === 'seccion_comparables_valoracion') { %>
-                            <div style="page-break-before: always;"></div>
-                            <div class="corp-title"><span class="corp-bullet"></span>Comparables de inmuebles en venta semejantes en uso al sujeto</div>
-                            <div class="corp-subtitle" style="margin-top: 0; margin-bottom: 5px;">Investigación de comparables</div>
-                            <table class="comparables-table">
-                                <tr><th>#</th><th>DIRECCIÓN</th><th>EDAD</th><th>ÁREA LOTE</th><th>ÁREA CONSTR.</th><th>VALOR CONSTR.</th><th>VALOR COMERCIAL</th><th>FUENTE</th></tr>
-                                <% if (Array.isArray(datos.ofertasMercado) && datos.ofertasMercado.length > 0) { %>
-                                    <% datos.ofertasMercado.forEach((of, i) => { %>
-                                    <tr>
-                                        <td style="text-align:center;"><%= i+1 %></td>
-                                        <td><%= of.direccion || '' %></td>
-                                        <td style="text-align:center;"><%= of.edad || '' %></td>
-                                        <td style="text-align:right;"><%= of.areaLote || '' %></td>
-                                        <td style="text-align:right;"><%= of.areaConstr || '' %></td>
-                                        <td style="text-align:right;"><%= of.valorConstr || '' %></td>
-                                        <td style="text-align:right;"><%= of.valorComercial || '' %></td>
-                                        <td><%= of.fuente || '' %></td>
-                                    </tr>
-                                    <% }) %>
-                                <% } else { %>
-                                    <tr><td colspan="8" style="text-align:center;">No hay comparables registrados</td></tr>
-                                <% } %>
-                                <tr class="row-sujeto"><td colspan="2" style="text-align:center; padding:5px;">SUJETO</td><td style="text-align:center;"><%= datos.Edad || '0' %></td><td style="text-align:right;"><%= datos.AreaLote || '0,00' %></td><td style="text-align:right;"><%= datos.AreaValorada || '0,00' %></td><td></td><td></td><td></td></tr>
-                            </table>
-
-                            <% if (datos.DVRDiagnostico) { %>
-                                <div class="corp-title" style="margin-top: 20px;"><span class="corp-bullet"></span>Diagnostico valores de referencia</div>
-                                <p class="corp-text"><%= datos.DVRDiagnostico %></p>
-                            <% } %>
-
-                            <% if (valoracion.terreno > 0 || Number(datos.CVTArea) > 0) { %>
-                            <div class="corp-subtitle" style="margin-top:10px; margin-bottom: 5px;">Cuadro de valoración terreno</div>
-                            <table class="comparables-table" style="text-align: center;">
-                                <tr><th>TERRENO</th><th>DESCRIPCIÓN</th><th>ÁREA</th><th>UNIDAD DE MEDIDA</th><th>VALOR M²</th><th>PRECIO TOTAL</th><th>PORCENTAJE</th></tr>
-                                <tr>
-                                    <td>LOTE</td>
-                                    <td><%= datos.CVTDescripcion || '' %></td>
-                                    <td><%= fmtNumero(datos.CVTArea) %></td>
-                                    <td><%= datos.CVTUniadDeMedida || '' %></td>
-                                    <td><%= fmtMoneda(datos.CVTValorUnitario) %></td>
-                                    <td><%= fmtMoneda(valoracion.terreno) %></td>
-                                    <td><%= fmtPorcentaje(valoracion.pctTerreno) %></td>
-                                </tr>
-                                <tr class="row-total"><td colspan="2" class="label-total">SUBTOTAL TERRENO</td><td><%= fmtNumero(datos.CVTArea) %></td><td colspan="2"></td><td><%= fmtMoneda(valoracion.terreno) %></td><td><%= fmtPorcentaje(valoracion.pctTerreno) %></td></tr>
-                            </table>
-                            <% } %>
-
-                            <% if (valoracion.edificaciones > 0 || Number(datos.CVEArea) > 0) { %>
-                            <div class="corp-subtitle" style="margin-top: 20px; margin-bottom: 5px;">Cuadro de valoración edificaciones</div>
-                            <table class="comparables-table" style="text-align: center;">
-                                <tr><th>EDIFICACIONES</th><th>DESCRIPCIÓN</th><th>ÁREA</th><th>UNIDAD DE MEDIDA</th><th>VALOR M²</th><th>PRECIO TOTAL</th><th>PORCENTAJE</th></tr>
-                                <tr>
-                                    <td>CONSTRUCCIÓN</td>
-                                    <td><%= datos.CVEDescripcion || '' %></td>
-                                    <td><%= fmtNumero(datos.CVEArea) %></td>
-                                    <td><%= datos.CVEUniadDeMedida || '' %></td>
-                                    <td><%= fmtMoneda(datos.CVEValorUnitario) %></td>
-                                    <td><%= fmtMoneda(valoracion.edificaciones) %></td>
-                                    <td><%= fmtPorcentaje(valoracion.pctEdificaciones) %></td>
-                                </tr>
-                                <tr class="row-total"><td colspan="2" class="label-total">SUBTOTAL EDIFICACIONES</td><td><%= fmtNumero(datos.CVEArea) %></td><td colspan="2"></td><td><%= fmtMoneda(valoracion.edificaciones) %></td><td><%= fmtPorcentaje(valoracion.pctEdificaciones) %></td></tr>
-                            </table>
-                            <% } %>
-
-                            <%
-                              /* RESULTADO DE VALORES: el informe no mostraba en ninguna
-                                 parte el valor comercial final; había que sumar los dos
-                                 subtotales a mano. */
-                            %>
-                            <% if (valoracion.total > 0) { %>
-                                <div class="corp-title" style="margin-top: 14px; margin-bottom: 6px;"><span class="corp-bullet"></span>Resultado de Valores</div>
-                                <table class="resultado-valores">
-                                    <tbody>
-                                        <% if (valoracion.terreno > 0) { %>
-                                            <tr>
-                                                <td class="rv-label">Valor terreno</td>
-                                                <td class="rv-valor"><%= fmtMoneda(valoracion.terreno) %></td>
-                                                <td class="rv-pct"><%= fmtPorcentaje(valoracion.pctTerreno) %></td>
-                                            </tr>
-                                        <% } %>
-                                        <% if (valoracion.edificaciones > 0) { %>
-                                            <tr>
-                                                <td class="rv-label">Valor construcción</td>
-                                                <td class="rv-valor"><%= fmtMoneda(valoracion.edificaciones) %></td>
-                                                <td class="rv-pct"><%= fmtPorcentaje(valoracion.pctEdificaciones) %></td>
-                                            </tr>
-                                        <% } %>
-                                        <tr class="rv-total">
-                                            <td class="rv-label">VALOR COMERCIAL TOTAL</td>
-                                            <td class="rv-valor" colspan="2"><%= fmtMoneda(valoracion.total) %></td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            <% } %>
-
-                            <!--
-                              CAJA DE FIRMA AL FINAL DE LA VALORACIÓN.
-                              La firma va DEBAJO de los datos del valuador (antes iba en
-                              una celda al 40% alineada a la derecha, muy separada).
-                              El bloque es indivisible y cierra la hoja: lo que siga
-                              arranca en página nueva.
-                            -->
-                            <div class="firma-cierre">
-                                <div class="firma-nombre">Diego Antonio Candamil Rengifo</div>
-                                <div class="firma-cargo">Valuador</div>
-                                <div class="firma-registro">
-                                    R.A.A. AVAL-94355782<br/>
-                                    Inmuebles Urbanos-Rurales
-                                </div>
-                                <% if (b64Firma) { %>
-                                    <img src="<%= b64Firma %>" class="firma-img" />
-                                <% } else { %>
-                                    <div class="firma-pendiente">(Firma pendiente)</div>
-                                <% } %>
-                            </div>
-                            <div style="page-break-after: always;"></div>
-                        <% } %>
-
-                        <%
-                          /* ANEXOS FOTOGRÁFICOS: capítulo propio. Arranca en hoja nueva y
-                             cada fila de 2 fotos es indivisible, así el pie de foto nunca
-                             queda separado de su imagen. */
-                        %>
-                        <% if (bloque.tipo === 'seccion_anexos_fotograficos' && anexos.length > 0) { %>
-                            <%- renderAnexos(anexos) %>
-                        <% } %>
-
-                    <% }); %>
-
-                    <%
-                      /* Compatibilidad: si la plantilla guardada todavía no incluye el
-                         bloque de anexos, el capítulo se agrega al final para no perder
-                         las fotos del avalúo. */
-                    %>
-                    <% if (anexos.length > 0 && !bloques.some(b => b.tipo === 'seccion_anexos_fotograficos')) { %>
-                        <%- renderAnexos(anexos) %>
-                    <% } %>
-                </td>
-            </tr>
-        </tbody>
-        <tfoot><tr><td></td></tr></tfoot>
-    </table>
+          Para devolverla al final de la valoración: mover este include al pie
+          de views/pdf/secciones/comparables-valoracion.ejs.
+        */
+        %>
+        <%- include('pdf/_firma', { anchoCompleto: true }) %>
+    </main>
 </body>
 </html>

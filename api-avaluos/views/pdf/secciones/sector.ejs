@@ -1,0 +1,102 @@
+<%
+/* SECTOR, ESTRUCTURA, EQUIPAMIENTO E INFRAESTRUCTURA (bloque 'seccion_sector') */
+%>
+
+<div class="tarjeta">
+    <div class="titulo-seccion"><span class="vineta"></span>Sector</div>
+    <%- pares([
+        ['Demanda / interés', datos.DemandaInteres],
+        ['Uso predominante', datos.UsoPredominante],
+        ['Legalidad', datos.Legalidad],
+        ['Transporte', datos.Transporte]
+    ]) %>
+    <div class="subtitulo">Impacto ambiental negativo</div>
+    <%- renderChecks([
+        { label: 'Aire', on: datos.Aire },
+        { label: 'Aguas servidas', on: datos.AguasServidas },
+        { label: 'Basura', on: datos.Basura },
+        { label: 'Inseguridad', on: datos.Inseguridad },
+        { label: 'Ruido', on: datos.Ruido }
+    ], 2) %>
+    <% if (datos.SectorObservaciones) { %>
+        <div class="subtitulo">Observaciones</div>
+        <p class="parrafo"><%= datos.SectorObservaciones %></p>
+    <% } %>
+</div>
+
+<div class="tarjeta larga">
+    <div class="titulo-seccion"><span class="vineta"></span>Edificación · estructura</div>
+    <%- pares([
+        ['Estado de la construcción', datos.EstadoDeLaConstruccion],
+        ['Avance (en construcción)', datos.AvanceEnConstruccion],
+        ['Estado de conservación', datos.EstadoDeConservacion],
+        ['N.º de pisos del inmueble', datos.NoDePisosDelInmueble],
+        ['Número de sótanos', datos.NumeroDeSotanos],
+        ['Vida útil', datos.VidaUtil],
+        ['Vida remanente', datos.VidaRemanente],
+        ['Año de construcción', datos.YearDeConstruccion],
+        ['Edad', datos.Edad],
+        ['Estructura', datos.Estructura],
+        ['Material de estructura', datos.MaterialDeEstructura],
+        ['Estado', datos.EstructuraEstado],
+        ['Remodelado', datos.Remodelado],
+        ['Uso actual predominante', datos.UsoActualPredominante],
+        ['Ajuste sismorresistente', datos.AjusteSismorresistente],
+        ['Cubierta', datos.Cubierta],
+        ['Fachada', datos.Fachada],
+        ['Tipo de fachada en metros', datos.TipoDeFachadaEnMetros],
+        ['Estructura reforzada', datos.EstructuraReforzada],
+        ['Daños previos', datos.DanosPrevios],
+        ['Material de construcción', datos.MaterialDeConstruccion],
+        ['Iluminación', datos.Iluminacion],
+        ['Ventilación', datos.Ventilacion],
+        ['Irregularidad planta', datos.IrregularidadPlanta],
+        ['Irregularidad altura', datos.IrregularidadAltura]
+    ]) %>
+    <% if (datos.ComentariosDeLaEstructura) { %>
+        <div class="subtitulo">Comentarios de la estructura</div>
+        <p class="parrafo"><%= datos.ComentariosDeLaEstructura %></p>
+    <% } %>
+</div>
+
+<div class="tarjeta">
+    <div class="titulo-seccion"><span class="vineta"></span>Equipamiento</div>
+    <%- matriz(
+        ['Equipamiento', 'Nivel', {texto:'Distancia aprox. (m)', alinear:'right'}],
+        [
+            ['Áreas verdes', datos.AreasVerdesNE || '', datos.AreasVerdesDAM || ''],
+            ['Asistencial', datos.AsistencialNE || '', datos.AsistencialDAM || ''],
+            ['Comercial', datos.ComercialNE || '', datos.ComercialDAM || ''],
+            ['Escolar', datos.EscolarNE || '', datos.EscolarDAM || ''],
+            ['Estacionamientos', datos.EstacionamientosNE || '', datos.EstacionamientosDAM || ''],
+            ['Áreas recreativas', datos.AreasRecreativasNE || '', datos.AreasRecreativasDAM || ''],
+            ['Seguridad del sector', datos.SeguridadSectorNE || '', datos.SeguridadSectorDAM || '']
+        ],
+        { primeraEsEtiqueta: true }
+    ) %>
+</div>
+
+<div class="tarjeta">
+    <div class="titulo-seccion"><span class="vineta"></span>Infraestructura urbana del sector</div>
+    <%- paresCuadruples([
+        [['Vías de acceso', datos.ViasDeAcceso], ['Pavimentadas', datos.Pavimentadas]],
+        [['Andenes', datos.Andenes], ['Sardineles', datos.Sardineles]],
+        [['Acueducto', datos.Acueducto], ['Alcantarillado', datos.Alcantarillado]],
+        [['Energía eléctrica', datos.EnergiaElectrica], ['Telefonía', datos.Telefonia]],
+        [['Gas natural', datos.GasNatural]]
+    ]) %>
+    <div class="subtitulo">Amoblamiento urbano</div>
+    <%- renderChecks([
+        { label: 'Alamedas', on: datos.Alamedas },
+        { label: 'Alumbrado', on: datos.Alumbrado },
+        { label: 'Arborización', on: datos.Arborizacion },
+        { label: 'Ciclorrutas', on: datos.Ciclorutas },
+        { label: 'Paradero', on: datos.Paradero },
+        { label: 'Parques', on: datos.Parques },
+        { label: 'Zonas verdes', on: datos.ZonasVerdes }
+    ], 2) %>
+    <% if (datos.PerspectivasDeValorizacion) { %>
+        <div class="subtitulo">Perspectivas de valorización</div>
+        <p class="parrafo"><%= datos.PerspectivasDeValorizacion %></p>
+    <% } %>
+</div>

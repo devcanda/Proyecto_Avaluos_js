@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "dev": "nodemon server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "pdf": "node tools/preview-pdf.js",
+    "pdf:calibrar": "node tools/calibrar-marco.js"
   },
   "keywords": [],
   "author": "",
