@@ -1,13 +1,13 @@
 # Memoria de Avalúos
 
-## Estado al 23 de diciembre de 2026
+## Estado al 24 de diciembre de 2026
 
-- Rama de trabajo: `pdf/ajustes-visuales-anexos`, **4 commits por delante de `main` y sin fusionar**. El commit `d422850` todavía no está empujado. Existe una rama remota `canva` que nunca se trajo a local.
+- Rama de trabajo: `pdf/ajustes-visuales-anexos`. **8 commits por delante de su rama remota y 11 por delante de `main`**, hasta `1cabef9`, sin empujar. Los siete commits del 24 de diciembre cierran el rediseño del informe, las correcciones de campos y la configuración de los dos agentes. [Pendientes de la especificación 001](specs/001-estructura-plantilla1/spec.md#qué-falta).
 - El proyecto estuvo detenido desde el 4 de septiembre de 2026 y se retomó el 23 de diciembre.
 - La base real vive en `C:\xampp` (`candamil_avaluo`: `avaluoenntity` con 11 avalúos, `plantillas_pdf` con 5 —la activa es la 5— y `usuarios`). **`D:\xampp` es una instalación vacía**, sin datos ni binarios de MySQL: no arrancar esa.
 - Para la aplicación basta MySQL; Apache solo sirve phpMyAdmin.
 
-## Rediseño del informe PDF (23 de diciembre, sin commitear)
+## Rediseño del informe PDF (23 de diciembre, commit `a038017`)
 
 El motivo del proyecto es que el cliente reciba un entregable con el acabado de la plantilla de referencia en `recursos extra/plantilla_avaluo_externa1.pdf` (informe Tinsa, 16 páginas). La queja de origen: huecos enormes y descuadres según hubiera más o menos texto.
 
