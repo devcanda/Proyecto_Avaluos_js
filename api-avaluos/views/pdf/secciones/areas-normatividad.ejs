@@ -1,0 +1,98 @@
+<%
+/*
+  ASPECTOS JURÍDICOS, ÁREAS Y NORMATIVIDAD, OFERTA Y DEMANDA
+  (bloque 'seccion_areas_normatividad').
+  Las tarjetas que dependen de un texto del formulario solo se imprimen si ese
+  texto existe: un campo vacío ya no deja un hueco con su título colgando.
+*/
+%>
+
+<div class="tarjeta larga">
+    <div class="titulo-seccion"><span class="vineta"></span>Aspectos jurídicos</div>
+    <%- pares([
+        ['Propietario', datos.Propietario],
+        ['Número de escritura', datos.NumeroDeEscritura, { codigo: true }],
+        ['Fecha', formatDate(datos.AspJFecha)],
+        ['Número de notaría', datos.NumeroDeNotaria],
+        ['Municipio', datos.AspMunicipio],
+        ['Departamento', datos.AspDepartamento],
+        ['CHIP', datos.Chip, { codigo: true }],
+        ['Cédula catastral', datos.CedulaCatastral, { codigo: true }],
+        ['Tipo de propiedad', datos.TipoDePropiedad],
+        ['Coeficiente de copropiedad', datos.CoeficienteDeCopropiedad],
+        ['Licencia de construcción', datos.LicenciaDeConstruccion, { codigo: true }]
+    ]) %>
+</div>
+
+<% if (datos.DescripcionGeneral) { %>
+<div class="tarjeta larga">
+    <div class="titulo-seccion"><span class="vineta"></span>Descripción general</div>
+    <p class="parrafo"><%= datos.DescripcionGeneral %></p>
+</div>
+<% } %>
+
+<div class="tarjeta">
+    <div class="titulo-seccion"><span class="vineta"></span>Información de áreas y normatividad</div>
+    <div class="subtitulo">Información del área</div>
+    <%- destacado('Área lote', areaM2(datos.AreaLote)) %>
+    <%- pares([
+        ['Forma', datos.Forma],
+        ['Topografía', datos.Topografia],
+        ['Frente', datos.Frente],
+        ['Fondo', datos.Fondo],
+        ['Relación frente / fondo', datos.RelacionFrenteFondo]
+    ]) %>
+</div>
+
+<div class="tarjeta larga">
+    <div class="subtitulo">Normas de uso de suelo</div>
+    <%- pares([
+        ['Decreto / Acuerdo', datos.DecretoAcuerdo],
+        ['Uso principal', datos.UsoPrincipal],
+        ['Altura permitida', datos.AlturaPermitida],
+        ['Aislamiento posterior', datos.AislamientoPosterior],
+        ['Aislamiento lateral', datos.AislamientoLateral],
+        ['Antejardín', datos.Antejardin],
+        ['Índice de ocupación', datos.IndiceDeOcupacion],
+        ['Índice de construcción', datos.IndiceDeConstruccion]
+    ]) %>
+</div>
+
+<div class="tarjeta larga">
+    <div class="subtitulo">Áreas construidas</div>
+    <%- destacado('Área valorada', areaM2(datos.AreaValorada)) %>
+    <%- pares([
+        ['Área medida en la inspección', areaM2(datos.AreaMedidaEnLaInspeccion)],
+        ['Área registrada en título', areaM2(datos.AreaRegistradaEnTitulo)],
+        ['Área susceptible de legalización', areaM2(datos.AreaSusceptibleDeLegalizacion)],
+        ['Área catastral', areaM2(datos.AreaCatastral)],
+        ['Área licencia de construcción', areaM2(datos.AreaLicenciaDeConstruccion)]
+    ]) %>
+    <% if (datos.AreaValoradaObservaciones) { %>
+        <div class="subtitulo">Observaciones</div>
+        <p class="parrafo nota"><%= datos.AreaValoradaObservaciones %></p>
+    <% } %>
+</div>
+
+<div class="tarjeta larga">
+    <div class="titulo-seccion"><span class="vineta"></span>Oferta y demanda</div>
+    <%- destacado('Tiempo esperado de comercialización', datos.TiempoEsperadoDeComercializacion) %>
+    <% if (datos.ComportamientoOfertayDemanda) { %>
+        <div class="subtitulo">Comportamiento oferta y demanda</div>
+        <p class="parrafo"><%= datos.ComportamientoOfertayDemanda %></p>
+    <% } %>
+</div>
+
+<% if (datos.DSAIVI) { %>
+<div class="tarjeta larga">
+    <div class="subtitulo">Descripción del sector, actividad inmobiliaria y vías importantes</div>
+    <p class="parrafo"><%= datos.DSAIVI %></p>
+</div>
+<% } %>
+
+<% if (datos.ActualidadEdificadora) { %>
+<div class="tarjeta larga">
+    <div class="subtitulo">Actualidad edificadora</div>
+    <p class="parrafo"><%= datos.ActualidadEdificadora %></p>
+</div>
+<% } %>

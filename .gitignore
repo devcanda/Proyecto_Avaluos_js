@@ -1,0 +1,7 @@
+# Material de referencia y pruebas con datos personales de clientes:
+# el informe de Tinsa lleva nombre del propietario, direccion del inmueble y
+# numeros de folio de su cliente, y los PDF de prueba llevan datos de los
+# nuestros. Fuera del repositorio a proposito: lo que entra en git se queda
+# para siempre, tambien si el repositorio se comparte o se sube.
+# Decidido el 24 de diciembre de 2026.
+recursos extra/

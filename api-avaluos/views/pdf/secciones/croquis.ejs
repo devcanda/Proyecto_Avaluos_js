@@ -1,0 +1,11 @@
+<%
+/*
+  CROQUIS (bloque 'seccion_croquis').
+  Solo se imprime si de verdad hay imagen: antes se emitía siempre una caja
+  vacía de 800 px que gastaba una hoja completa y desbordaba a la siguiente.
+*/
+%>
+<div class="ancho-total entero hoja-nueva">
+    <div class="titulo-seccion"><span class="vineta"></span>Croquis</div>
+    <img src="<%= b64Croquis %>" style="width:100%; max-height:17cm; object-fit:contain;" />
+</div>

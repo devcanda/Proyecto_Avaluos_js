@@ -1,0 +1,52 @@
+<%
+/*
+  BLOQUES LIBRES del Gestor de Plantillas: título, texto con {{variables}},
+  tabla de información y pareja de imágenes de portada. Son los que el usuario
+  arma a mano desde el editor, así que respetan sus ajustes (alineación,
+  tamaño, color, alto de imagen).
+*/
+%>
+<% if (bloque.tipo === 'titulo') { %>
+    <div class="ancho-total" style="text-align: <%= bloque.alineacion || 'center' %>; font-size: <%= bloque.fontSize || '13px' %>; color: <%= bloque.color || '#1d429a' %>; font-weight:600; margin-top: 10px;">
+        <%- procesarVariables(bloque.contenido) %>
+    </div>
+<% } %>
+
+<% if (bloque.tipo === 'texto_libre') { %>
+    <div class="tarjeta larga">
+        <p class="parrafo" style="text-align: <%= bloque.alineacion || 'justify' %>;"><%- procesarVariables(bloque.contenido) %></p>
+    </div>
+<% } %>
+
+<% if (bloque.tipo === 'tabla_info') { %>
+    <%
+    const columnas = bloque.columnas || [];
+    const filas = [];
+    for (let i = 0; i < columnas.length; i += 2) {
+        const a = [procesarVariables(columnas[i].label), procesarVariables(columnas[i].campo)];
+        const b = columnas[i + 1] ? [procesarVariables(columnas[i + 1].label), procesarVariables(columnas[i + 1].campo)] : null;
+        filas.push([a, b]);
+    }
+    %>
+    <div class="tarjeta larga"><%- paresCuadruples(filas) %></div>
+<% } %>
+
+<% if (bloque.tipo === 'imagenes_portada') { %>
+    <% const alto = bloque.alturaFachada || '6.4cm'; %>
+    <div class="tarjeta marco-foto">
+        <% if (b64Fachada) { %>
+            <img src="<%= b64Fachada %>" style="height:<%= alto %>" />
+        <% } else { %>
+            <div class="sin-foto" style="height:<%= alto %>">Fotografía no cargada</div>
+        <% } %>
+        <div class="pie-foto">Fachada general del inmueble</div>
+    </div>
+    <div class="tarjeta marco-foto">
+        <% if (b64Mapa) { %>
+            <img src="<%= b64Mapa %>" style="height:<%= alto %>" />
+        <% } else { %>
+            <div class="sin-foto" style="height:<%= alto %>">Captura no cargada</div>
+        <% } %>
+        <div class="pie-foto">Geolocalización satelital</div>
+    </div>
+<% } %>

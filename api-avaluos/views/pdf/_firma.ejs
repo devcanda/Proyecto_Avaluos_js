@@ -1,0 +1,25 @@
+<%
+/*
+  Bloque de firma del valuador. Se usa en la portada y al cierre de la
+  valoración; vive aquí para que los datos del perito estén en UN solo sitio.
+*/
+%>
+<div class="<%= typeof anchoCompleto !== 'undefined' && anchoCompleto ? 'ancho-total entero' : 'tarjeta' %> firma">
+    <div class="nombre">Diego Antonio Candamil Rengifo</div>
+    <div class="cargo">Valuador</div>
+    <div class="registro">R.A.A. AVAL-94355782<br/>Inmuebles Urbanos-Rurales</div>
+    <% if (b64Firma) { %>
+        <img src="<%= b64Firma %>" />
+    <% } else { %>
+        <div class="pendiente">(Firma pendiente)</div>
+    <% } %>
+    <div class="legal">
+        Diego A. Candamil Nit. 94.355.782, hace constar que el presente avalúo fue revisado
+        y aprobado por su área técnica. Este documento ha sido firmado digitalmente, con un
+        certificado de firma digital provisto por una entidad de certificación digital
+        autorizada por la Superintendencia de Industria y Comercio, de conformidad con lo
+        dispuesto por los artículos 28 de la ley 527 de 1999 y 15 del decreto 1747 de 2000.
+        En caso que el presente documento se encuentre impreso, este tendrá la connotación
+        de copia simple del original electrónico.
+    </div>
+</div>
