@@ -135,8 +135,14 @@ function renderAnexos(lista) {
       grid, que Chromium fragmenta mal entre páginas al imprimir—. Así el
       último renglón incompleto queda centrado en vez de pegado a la
       izquierda.
+
+      NO empieza en hoja nueva (decisión de Diego, 24 de diciembre). El salto
+      obligado dejaba 11 a 14 cm en blanco al pie del capítulo de valoración,
+      que es donde termina el cuerpo. Ahora las primeras fotos llenan ese
+      espacio. El título no se queda huérfano: 'titulo-seccion' lleva
+      break-after: avoid, y cada foto es indivisible.
     */
-    return `<div class="ancho-total hoja-nueva">
+    return `<div class="ancho-total">
                 <div class="titulo-seccion"><span class="vineta"></span>Anexos fotográficos</div>
                 <div class="rejilla-anexos">${fotos}</div>
             </div>`;

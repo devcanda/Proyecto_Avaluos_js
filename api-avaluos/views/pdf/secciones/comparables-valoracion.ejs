@@ -35,14 +35,21 @@
 </div>
 
 <% if (datos.DVRDiagnostico) { %>
-<div class="tarjeta">
+<div class="tarjeta larga">
     <div class="titulo-seccion"><span class="vineta"></span>Diagnóstico de valores de referencia</div>
     <p class="parrafo"><%= datos.DVRDiagnostico %></p>
 </div>
 <% } %>
 
+<%
+/* Los dos cuadros de valoración son 'entero': tienen tres renglones —
+   encabezado, dato y subtotal— y partirlos dejaba una fila suelta al pie de
+   la hoja con el encabezado repetido en la siguiente. Es la cifra que el
+   cliente lee, y caben enteros en cualquier hueco razonable. La tabla de
+   comparables de arriba sí se parte: crece con el número de ofertas. */
+%>
 <% if (valoracion.terreno > 0 || Number(datos.CVTArea) > 0) { %>
-<div class="ancho-total">
+<div class="ancho-total entero">
     <div class="subtitulo">Cuadro de valoración · terreno</div>
     <%- matriz(
         ['Terreno', 'Descripción', {texto:'Área', alinear:'right'}, 'Unidad', {texto:'Valor m²', alinear:'right'}, {texto:'Precio total', alinear:'right'}, {texto:'Porcentaje', alinear:'right'}],
@@ -56,7 +63,7 @@
 <% } %>
 
 <% if (valoracion.edificaciones > 0 || Number(datos.CVEArea) > 0) { %>
-<div class="ancho-total">
+<div class="ancho-total entero">
     <div class="subtitulo">Cuadro de valoración · edificaciones</div>
     <%- matriz(
         ['Edificaciones', 'Descripción', {texto:'Área', alinear:'right'}, 'Unidad', {texto:'Valor m²', alinear:'right'}, {texto:'Precio total', alinear:'right'}, {texto:'Porcentaje', alinear:'right'}],

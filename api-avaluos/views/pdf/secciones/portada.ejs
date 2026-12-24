@@ -17,7 +17,7 @@ const sinFoto = (alto, texto) => `<div class="sin-foto" style="height:${alto}">$
         ['Departamento', datos.Departamento],
         ['Municipio', datos.Municipio],
         ['Barrio', datos.Barrio],
-        ['Código DANE', datos.CodigoDane]
+        ['Código DANE', datos.CodigoDane, { codigo: true }]
     ]) %>
 </div>
 
@@ -54,7 +54,7 @@ const sinFoto = (alto, texto) => `<div class="sin-foto" style="height:${alto}">$
         ['Finalidad del avalúo', datos.FinalidadDelAvaluo],
         ['Objeto del avalúo', datos.ObjetoDelAvaluo],
         ['Solicitante', (datos.Solicitante || '').toUpperCase()],
-        ['Número de documento', datos.NumeroDocumento],
+        ['Número de documento', datos.NumeroDocumento, { codigo: true }],
         ['Tipo de bien', datos.TipoDeBien],
         ['Sector', datos.Sector],
         /* ViviendaInteresSocial es tinyint: MySQL lo devuelve como número, por

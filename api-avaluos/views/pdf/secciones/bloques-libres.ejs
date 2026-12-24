@@ -13,7 +13,7 @@
 <% } %>
 
 <% if (bloque.tipo === 'texto_libre') { %>
-    <div class="tarjeta">
+    <div class="tarjeta larga">
         <p class="parrafo" style="text-align: <%= bloque.alineacion || 'justify' %>;"><%- procesarVariables(bloque.contenido) %></p>
     </div>
 <% } %>
@@ -28,7 +28,7 @@
         filas.push([a, b]);
     }
     %>
-    <div class="tarjeta"><%- paresCuadruples(filas) %></div>
+    <div class="tarjeta larga"><%- paresCuadruples(filas) %></div>
 <% } %>
 
 <% if (bloque.tipo === 'imagenes_portada') { %>

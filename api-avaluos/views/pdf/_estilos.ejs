@@ -71,6 +71,12 @@ body {
   mantenerla entera la obligaba a saltar de hoja completa y dejaba atrás un
   hueco de varios centímetros. Al partirse, lo que se protege es el detalle:
   ningún renglón se corta por la mitad y el encabezado de la tabla se repite.
+
+  LA REGLA: lleva 'larga' toda tarjeta cuyo cuerpo sea un párrafo de texto
+  libre del formulario o una tabla de pares de muchos renglones. Un párrafo
+  largo encerrado en una tarjeta indivisible vacía media columna. Se queda sin
+  'larga' lo corto y lo que pierde sentido partido (una cifra destacada, la
+  firma, los dos cuadros de valoración).
 */
 .tarjeta.larga { break-inside: auto; page-break-inside: auto; }
 table.pares tr, table.matriz tbody tr, table.rejilla-checks tr {
@@ -179,8 +185,25 @@ table.matriz thead { display: table-header-group; } /* se repite si la tabla se 
 table.pares td, table.matriz td, table.matriz th {
     word-break: normal; overflow-wrap: normal; hyphens: none;
 }
-/* Única excepción: códigos largos sin espacios (cédula catastral, CHIP). */
-.codigo { overflow-wrap: anywhere; word-break: break-all; }
+/*
+  Única excepción: celdas de identificador (cédula catastral, CHIP, licencia,
+  escritura), donde el valor puede ser una ristra de cien caracteres sin un
+  solo espacio en el que partir, y entonces ensancha la tabla fuera de su
+  columna y pisa la de al lado.
+
+  Dos detalles, los dos aprendidos rompiéndolo:
+
+  - Va calificada con la tabla a propósito. '.codigo' a secas puntúa 0,1,0
+    contra el 0,1,2 de 'table.pares td', así que perdía y la excepción no se
+    aplicaba nunca.
+  - NO lleva 'word-break: break-all'. Ese parte toda palabra por cualquier
+    letra, también las normales, y devolvía el defecto de "Pavimentada s":
+    estos campos no siempre traen un código, a veces traen una frase.
+    'overflow-wrap: anywhere' solo parte la palabra que no cabe entera.
+*/
+table.pares td.codigo, table.matriz td.codigo, .codigo {
+    overflow-wrap: anywhere;
+}
 
 /* --- Dato destacado: franja azul + cifra (patrón de la plantilla modelo) -- */
 .destacado {
@@ -280,7 +303,14 @@ table.grid-anexos td.vacia { border: none; }
   5,2 cm de alto deja TRES renglones por hoja (seis fotos) en los 19,9 cm
   útiles, y mantiene la proporción apaisada de la referencia.
 */
-.rejilla-anexos { text-align: center; font-size: 0; }
+/*
+  orphans/widows valen 2 por defecto, y aquí cada renglón de fotos es una
+  línea: con ese valor Chromium se niega a dejar UN solo renglón al pie de la
+  hoja y empuja el reporte fotográfico entero a la siguiente, dejando atrás
+  más de 11 cm en blanco. En una rejilla de fotos un renglón suelto no es un
+  defecto tipográfico, así que aquí se permite.
+*/
+.rejilla-anexos { text-align: center; font-size: 0; orphans: 1; widows: 1; }
 .anexo {
     display: inline-block;
     width: 8.3cm;

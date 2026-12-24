@@ -83,6 +83,10 @@ function valorPara(campo, variante) {
         : 'Normal';
 }
 
+// Cadena sin un solo espacio: no hay donde partir el renglón salvo que el CSS
+// lo permita explícitamente. Es el caso de un CHIP o una cédula catastral.
+const CODIGO_SIN_ESPACIOS = '7683400010000' + '0'.repeat(40) + 'AAA7683400010000BBB7683400010000CCC';
+
 function tablaAcabados(n) {
     const recintos = ['Sala - comedor', 'Cocina', 'Alcoba principal', 'Alcoba 2', 'Baño social', 'Baño privado', 'Zona de ropas', 'Garaje', 'Patio interior', 'Estudio'];
     return Array.from({ length: n }, (_, i) => ({
@@ -119,17 +123,33 @@ function anexos(n, imagenes) {
 */
 const CHECKS_SECTOR = ['Aire', 'AguasServidas', 'Basura', 'Inseguridad', 'Ruido',
     'Alamedas', 'Alumbrado', 'Arborizacion', 'Ciclorutas', 'Paradero', 'Parques', 'ZonasVerdes'];
-const CHECKS_DOTACION = ['DCAACentral', 'DCBBQ', 'DCBicicletero', 'DCBombaEyect', 'DCCalefaccin',
-    'DCCanchamultiuso', 'DCCanchaSquash', 'DCCCTV', 'DCCitofona', 'DCClubhouse', 'DCEquipoPresion',
-    'DCGarajesresidentes', 'DCGarajesvisitantes', 'DCGimnasio', 'DCGolfito', 'DCGuardera',
-    'DCJuegosNinos', 'DCPiscina', 'DCPlantaelctrica', 'DCPortera', 'DCSalncomunal',
-    'DCSalndejuegos', 'DCSauna', 'DCShutBasuras', 'DCTanquedeagua', 'DCTeatrino',
-    'DCTerrazacomunal', 'DCTurco', 'DCVigilancia24Horas', 'DCZonaVerde', 'DCOtros'];
+// Los nombres salen del mapa rótulo -> columna de predio-dotacion.ejs, que es
+// la fuente de verdad. Hasta el 24 de diciembre estaban aquí los nombres
+// derivados del rótulo, y 15 de las 31 casillas nunca se marcaban en el
+// previsualizador: el informe de prueba salía más corto que el real.
+const CHECKS_DOTACION = ['DCAACentral', 'DCBBQ', 'DCBicicletero', 'DCBombaEyec',
+    'DCCalefaccion', 'DCCanchaMultiuso', 'DCCanchaSquash', 'DCCCTV', 'DCCitofonia',
+    'DCClubHouse', 'DCEquipoDePresion', 'DCGarajesResidentes', 'DCGarajesVisitantes',
+    'DCGimnasio', 'DCGolfito', 'DCGuarderia', 'DCJuegosNinos', 'DCPiscina',
+    'DCPlantaElectrica', 'DCPorteria', 'DCSalonComunal', 'DCSalonDeJuegos', 'DCSauna',
+    'DCShutBasuras', 'DCTanqueDeAgua', 'DCTeatrino', 'DCTerrazaComunal', 'DCTurco',
+    'DCVigilancia24Horas', 'DCZonaVerde', 'DCOtros'];
 
 const TAMANOS = {
     minimo: { acabados: 0, ofertas: 0, anexos: 0 },
     normal: { acabados: 5, ofertas: 4, anexos: 6 },
-    maximo: { acabados: 20, ofertas: 12, anexos: 30 }
+    maximo: { acabados: 20, ofertas: 12, anexos: 30 },
+    /*
+      HOSTIL. No imita un avalúo real: busca los bordes que las otras tres no
+      tocan y que una revisión señaló como riesgo sin medir (24 de diciembre).
+      Tres cosas a la vez: códigos largos sin un solo espacio donde partir,
+      celdas de tabla con texto de muchos renglones —que podrían obligar a
+      partir una fila, cosa que el diseño prohíbe— y descripciones de veinte
+      renglones en los cuadros de valoración, que son indivisibles.
+      Ocho acabados a propósito: es el umbral exacto donde la tarjeta deja de
+      recibir 'larga' (predio-dotacion.ejs mira `length > 8`).
+    */
+    extremo: { acabados: 8, ofertas: 3, anexos: 7, hostil: true }
 };
 
 function construirFixture(variante = 'normal') {
@@ -174,6 +194,29 @@ function construirFixture(variante = 'normal') {
     });
 
     if (variante === 'minimo') { datos.foto_mapa = ''; datos.CVEValor = ''; }
+
+    /*
+      Variante hostil: se aplica AL FINAL, encima de todo lo demás, porque lo
+      que prueba son valores concretos y no un tamaño de informe.
+    */
+    if (t.hostil) {
+        datos.Chip = CODIGO_SIN_ESPACIOS;
+        datos.CedulaCatastral = CODIGO_SIN_ESPACIOS;
+        datos.LicenciaDeConstruccion = CODIGO_SIN_ESPACIOS;
+        // Los dos cuadros de valoración son indivisibles: con veinte renglones
+        // de descripción miden más que media hoja y han de caber enteros.
+        datos.CVTDescripcion = repetir(LOREM, 6);
+        datos.CVEDescripcion = repetir(LOREM, 6);
+        datos.CVTUniadDeMedida = 'Metros cuadrados de terreno bruto urbanizable';
+        datos.CVEUniadDeMedida = 'Metros cuadrados de área construida cubierta';
+        // Una sola celda más alta que la hoja: ninguna fila debe partirse.
+        datos.ofertasMercado = tablaOfertas(t.ofertas).map((of, i) => i === 0
+            ? { ...of, direccion: repetir(LOREM, 14), fuente: CODIGO_SIN_ESPACIOS }
+            : of);
+        datos.acabadosEdificacion = tablaAcabados(t.acabados).map((ac, i) => i === 0
+            ? { ...ac, pisos: repetir(LOREM, 4), muros: repetir(LOREM, 4) }
+            : ac);
+    }
     return datos;
 }
 

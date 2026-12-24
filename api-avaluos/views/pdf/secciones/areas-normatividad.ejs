@@ -7,11 +7,11 @@
 */
 %>
 
-<div class="tarjeta">
+<div class="tarjeta larga">
     <div class="titulo-seccion"><span class="vineta"></span>Aspectos jurídicos</div>
     <%- pares([
         ['Propietario', datos.Propietario],
-        ['Número de escritura', datos.NumeroDeEscritura],
+        ['Número de escritura', datos.NumeroDeEscritura, { codigo: true }],
         ['Fecha', formatDate(datos.AspJFecha)],
         ['Número de notaría', datos.NumeroDeNotaria],
         ['Municipio', datos.AspMunicipio],
@@ -20,12 +20,12 @@
         ['Cédula catastral', datos.CedulaCatastral, { codigo: true }],
         ['Tipo de propiedad', datos.TipoDePropiedad],
         ['Coeficiente de copropiedad', datos.CoeficienteDeCopropiedad],
-        ['Licencia de construcción', datos.LicenciaDeConstruccion]
+        ['Licencia de construcción', datos.LicenciaDeConstruccion, { codigo: true }]
     ]) %>
 </div>
 
 <% if (datos.DescripcionGeneral) { %>
-<div class="tarjeta">
+<div class="tarjeta larga">
     <div class="titulo-seccion"><span class="vineta"></span>Descripción general</div>
     <p class="parrafo"><%= datos.DescripcionGeneral %></p>
 </div>
@@ -44,7 +44,7 @@
     ]) %>
 </div>
 
-<div class="tarjeta">
+<div class="tarjeta larga">
     <div class="subtitulo">Normas de uso de suelo</div>
     <%- pares([
         ['Decreto / Acuerdo', datos.DecretoAcuerdo],
@@ -58,7 +58,7 @@
     ]) %>
 </div>
 
-<div class="tarjeta">
+<div class="tarjeta larga">
     <div class="subtitulo">Áreas construidas</div>
     <%- destacado('Área valorada', areaM2(datos.AreaValorada)) %>
     <%- pares([
@@ -74,7 +74,7 @@
     <% } %>
 </div>
 
-<div class="tarjeta">
+<div class="tarjeta larga">
     <div class="titulo-seccion"><span class="vineta"></span>Oferta y demanda</div>
     <%- destacado('Tiempo esperado de comercialización', datos.TiempoEsperadoDeComercializacion) %>
     <% if (datos.ComportamientoOfertayDemanda) { %>
@@ -84,14 +84,14 @@
 </div>
 
 <% if (datos.DSAIVI) { %>
-<div class="tarjeta">
+<div class="tarjeta larga">
     <div class="subtitulo">Descripción del sector, actividad inmobiliaria y vías importantes</div>
     <p class="parrafo"><%= datos.DSAIVI %></p>
 </div>
 <% } %>
 
 <% if (datos.ActualidadEdificadora) { %>
-<div class="tarjeta">
+<div class="tarjeta larga">
     <div class="subtitulo">Actualidad edificadora</div>
     <p class="parrafo"><%= datos.ActualidadEdificadora %></p>
 </div>
