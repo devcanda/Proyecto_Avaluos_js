@@ -2,7 +2,7 @@
 
 ## Estado al 24 de diciembre de 2026
 
-- Rama de trabajo: `pdf/ajustes-visuales-anexos`. **8 commits por delante de su rama remota y 11 por delante de `main`**, hasta `1cabef9`, sin empujar. Los siete commits del 24 de diciembre cierran el rediseño del informe, las correcciones de campos y la configuración de los dos agentes. [Pendientes de la especificación 001](specs/001-estructura-plantilla1/spec.md#qué-falta).
+- Rama de trabajo: `pdf/ajustes-visuales-anexos`, **empujada el 24 de diciembre hasta `8c18e99`**: local y remota coinciden. Va **12 commits por delante de `main`**, que sigue sin recibirlos. Los nueve commits del 24 de diciembre cierran el rediseño del informe, la maquetación sin huecos, las correcciones de campos y la configuración de los dos agentes. [Pendientes de la especificación 001](specs/001-estructura-plantilla1/spec.md#qué-falta).
 - El proyecto estuvo detenido desde el 4 de septiembre de 2026 y se retomó el 23 de diciembre.
 - La base real vive en `C:\xampp` (`candamil_avaluo`: `avaluoenntity` con 11 avalúos, `plantillas_pdf` con 5 —la activa es la 5— y `usuarios`). **`D:\xampp` es una instalación vacía**, sin datos ni binarios de MySQL: no arrancar esa.
 - Para la aplicación basta MySQL; Apache solo sirve phpMyAdmin.
@@ -11,7 +11,7 @@
 
 `github.com/devcanda/Proyecto_Avaluos_js` **responde HTTP 200 sin iniciar sesión: es público**. En `api-avaluos/uploads/`, ya empujados, hay **47 archivos: 15 informes de avalúo y 32 fotos de inmuebles**, con nombre del propietario, dirección del predio, número de documento y registro fotográfico.
 
-**Decidido el 24 de diciembre: no se empuja nada hasta que Diego resuelva la visibilidad.** La rama local va 9 commits por delante de su remota, incluidos tres informes regenerados (avalúos 6, 7 y 11) que añadirían material nuevo a un repositorio público. Diego maneja la visibilidad por su cuenta.
+El empuje estuvo en pausa por esto durante el día. **Diego decidió la tarde del 24 de diciembre empujar de todos modos**, con el repositorio todavía público (comprobado: HTTP 200 sin iniciar sesión). Se le expusieron antes las tres salidas —esperar a ponerlo privado, empujar solo el código dejando fuera `d35d9fb`, o empujar todo— y eligió la tercera. Con eso, los tres informes regenerados (avalúos 6, 7 y 11) ya están publicados. La visibilidad la maneja Diego por su cuenta.
 
 Pendiente de revisar: la regla de este repositorio dice que `uploads/` se versiona a propósito. Se escribió sin saber que el repositorio era público. Los PDF generados se pueden rehacer siempre desde la base, así que no necesitan vivir en git.
 
