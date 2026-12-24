@@ -7,6 +7,16 @@
 - La base real vive en `C:\xampp` (`candamil_avaluo`: `avaluoenntity` con 11 avalúos, `plantillas_pdf` con 5 —la activa es la 5— y `usuarios`). **`D:\xampp` es una instalación vacía**, sin datos ni binarios de MySQL: no arrancar esa.
 - Para la aplicación basta MySQL; Apache solo sirve phpMyAdmin.
 
+## El repositorio es público y lleva datos de clientes
+
+`github.com/devcanda/Proyecto_Avaluos_js` **responde HTTP 200 sin iniciar sesión: es público**. En `api-avaluos/uploads/`, ya empujados, hay **47 archivos: 15 informes de avalúo y 32 fotos de inmuebles**, con nombre del propietario, dirección del predio, número de documento y registro fotográfico.
+
+**Decidido el 24 de diciembre: no se empuja nada hasta que Diego resuelva la visibilidad.** La rama local va 9 commits por delante de su remota, incluidos tres informes regenerados (avalúos 6, 7 y 11) que añadirían material nuevo a un repositorio público. Diego maneja la visibilidad por su cuenta.
+
+Pendiente de revisar: la regla de este repositorio dice que `uploads/` se versiona a propósito. Se escribió sin saber que el repositorio era público. Los PDF generados se pueden rehacer siempre desde la base, así que no necesitan vivir en git.
+
+Ponerlo en privado no deshace la exposición pasada: limpiar el historial exige `git filter-repo` y forzar el push, y GitHub conserva copias en caché un tiempo. Es un trabajo aparte.
+
 ## Rediseño del informe PDF (23 de diciembre, commit `a038017`)
 
 El motivo del proyecto es que el cliente reciba un entregable con el acabado de la plantilla de referencia en `recursos extra/plantilla_avaluo_externa1.pdf` (informe Tinsa, 16 páginas). La queja de origen: huecos enormes y descuadres según hubiera más o menos texto.
